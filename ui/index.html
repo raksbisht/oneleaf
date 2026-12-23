@@ -1,0 +1,1877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneLeaf</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root {
+  --accent: #0E7C66;
+  --accent-ink: #0B6654;
+  --accent-soft: rgba(14, 124, 102, 0.09);
+  --accent-line: rgba(14, 124, 102, 0.35);
+  --bg: #F6F6F2;
+  --panel: #FFFFFF;
+  --sunk: #F0F0EB;
+  --line: #E3E3DC;
+  --line-strong: #D2D2CA;
+  --text: #1B1E1D;
+  --muted: #6A706D;
+  --faint: #9A9F9C;
+  --danger: #B4442E;
+  --danger-soft: rgba(180, 68, 46, 0.08);
+  --k: #0B6654; --s: #8A4B12; --n: #2C5BA8; --b: #7A3E8F; --x: #9A9F9C;
+  --shadow: 0 1px 2px rgba(20, 24, 22, 0.05), 0 8px 24px rgba(20, 24, 22, 0.06);
+  --sans: "IBM Plex Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --accent: #3AA98C;
+  --accent-ink: #5CC2A5;
+  --accent-soft: rgba(58, 169, 140, 0.12);
+  --accent-line: rgba(58, 169, 140, 0.4);
+  --bg: #131615;
+  --panel: #191D1C;
+  --sunk: #151918;
+  --line: #262C2A;
+  --line-strong: #323937;
+  --text: #E4E8E6;
+  --muted: #929996;
+  --faint: #6A716E;
+  --danger: #E07A62;
+  --danger-soft: rgba(224, 122, 98, 0.1);
+  --k: #6CC9AD; --s: #E0B27A; --n: #8DB4F0; --b: #C99BDA; --x: #6A716E;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 13.5px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.muted { color: var(--muted); }
+[hidden] { display: none !important; }
+
+/* Controls */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--panel); cursor: pointer; white-space: nowrap; font-weight: 500; }
+.btn:hover { border-color: var(--faint); }
+.btn:focus-visible, .input:focus-visible, .icon:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+:root[data-theme="dark"] .btn.primary { color: #0D1211; }
+.btn.danger { color: var(--danger); }
+.btn.danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+.btn.solid-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.ghost:hover { background: var(--sunk); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.icon { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 6px; border: 1px solid transparent; background: transparent; cursor: pointer; color: var(--muted); }
+.icon:hover { background: var(--sunk); color: var(--text); }
+.input { height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--panel); width: 100%; }
+.input::placeholder { color: var(--faint); }
+.input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+label.check { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); cursor: pointer; user-select: none; }
+label.check input { accent-color: var(--accent); margin: 0; }
+.kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; color: var(--muted); }
+
+/* Brand */
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: -0.01em; }
+.brand svg { flex: none; }
+.brand .name { font-size: 15px; }
+
+/* Connect screen */
+#connect { min-height: 100%; display: flex; flex-direction: column; }
+#connect .top { display: flex; justify-content: flex-end; padding: 14px 18px; }
+#connect .wrap { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 20px 40px; }
+.connect-box { width: 100%; max-width: 520px; }
+.connect-box .brand .name { font-size: 22px; }
+.tagline { margin: 4px 0 26px 34px; color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.connect-form { padding: 18px; display: grid; gap: 12px; }
+.field-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: block; }
+.connect-form .input.uri { font-family: var(--mono); font-size: 12.5px; height: 38px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.row.end { justify-content: space-between; }
+.saved { margin-top: 22px; }
+.saved h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 8px 2px; text-transform: uppercase; letter-spacing: .06em; }
+.saved-list { list-style: none; margin: 0; padding: 0; }
+.saved-list li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.saved-list li:last-child { border-bottom: 0; }
+.saved-list .who { flex: 1; min-width: 0; }
+.saved-list .who b { font-weight: 500; display: block; }
+.saved-list .who span { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.note { margin-top: 18px; color: var(--faint); font-size: 12px; text-align: center; }
+.error-line { color: var(--danger); font-size: 12.5px; min-height: 0; }
+
+/* App shell */
+#app { height: 100%; display: grid; grid-template: 46px 1fr / minmax(0, 1fr); }
+.bar { display: flex; align-items: center; gap: 14px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.conn-pill { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--sunk); color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+.conn-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); }
+.crumbs b { color: var(--text); font-weight: 500; }
+.crumbs .sep { color: var(--faint); }
+.spacer { flex: 1; }
+.body { display: grid; grid-template-columns: 248px 1fr; min-height: 0; }
+
+/* Sidebar */
+.side { border-right: 1px solid var(--line); background: var(--sunk); display: flex; flex-direction: column; min-height: 0; }
+.side .search { padding: 10px; }
+.side .search .input { height: 30px; background: var(--panel); }
+.tree { overflow: auto; flex: 1; padding: 0 6px 12px; }
+.db { margin-bottom: 1px; }
+.db-row, .coll-row { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; border-radius: 5px; }
+.db-row { height: 28px; padding: 0 8px 0 4px; font-weight: 500; }
+.db-row:hover, .coll-row:hover { background: var(--panel); }
+.db-row .caret { width: 14px; color: var(--faint); transition: transform .12s; flex: none; }
+.db.open .caret { transform: rotate(90deg); }
+.db-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db-row .size { margin-left: auto; flex: none; white-space: nowrap; color: var(--faint); font-size: 11.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.colls { display: none; padding: 1px 0 4px; }
+.db.open .colls { display: block; }
+.coll-row { height: 26px; padding: 0 8px 0 24px; color: var(--muted); font-size: 13px; }
+.coll-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coll-row.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; }
+.coll-row svg { flex: none; opacity: .6; }
+.tree .hint { padding: 6px 10px 6px 24px; color: var(--faint); font-size: 12px; }
+
+/* Main */
+.main { min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: clip; }
+.head { padding: 14px 18px 0; display: flex; align-items: baseline; gap: 12px; }
+.head h1 { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.head .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tabs { display: flex; gap: 2px; padding: 10px 14px 0; border-bottom: 1px solid var(--line); }
+.tab { border: 0; background: transparent; padding: 8px 10px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 500; }
+.tab:hover { color: var(--text); }
+.tab.on { color: var(--text); border-bottom-color: var(--accent); }
+.query { display: grid; grid-template-columns: 1fr 220px auto auto; gap: 8px; padding: 12px 18px; align-items: center; }
+.query .input { font-family: var(--mono); font-size: 12.5px; }
+.qlabel { position: relative; }
+.qlabel em { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 11px; color: var(--faint); font-family: var(--sans); pointer-events: none; }
+.qlabel .input { padding-left: 52px; }
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 0 18px 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: var(--panel); height: 26px; padding: 0 10px; cursor: pointer; color: var(--muted); font-size: 12.5px; }
+.seg button.on { background: var(--sunk); color: var(--text); font-weight: 500; }
+.seg button + button { border-left: 1px solid var(--line-strong); }
+.pager { display: flex; align-items: center; gap: 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pager select { height: 26px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--panel); padding: 0 4px; }
+.results { flex: 1; overflow: auto; border-top: 1px solid var(--line); background: var(--panel); }
+
+table.docs { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12.5px; }
+table.docs th { position: sticky; top: 0; background: var(--panel); text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; z-index: 1; }
+table.docs td { padding: 7px 12px; border-bottom: 1px solid var(--line); max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); vertical-align: top; }
+table.docs tbody tr { cursor: pointer; }
+table.docs tbody tr:hover td { background: var(--accent-soft); }
+table.docs tbody tr.sel td { background: var(--accent-soft); }
+table.docs td.idx, table.docs th.idx { width: 1%; color: var(--faint); text-align: right; padding-right: 4px; font-variant-numeric: tabular-nums; }
+.t-str { color: var(--s); } .t-num { color: var(--n); } .t-bool { color: var(--b); } .t-null { color: var(--x); font-style: italic; }
+.t-id { color: var(--k); } .t-date { color: var(--n); } .t-obj { color: var(--faint); }
+
+.jsonlist .doc { padding: 10px 18px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.jsonlist .doc:hover { background: var(--accent-soft); }
+pre.json { margin: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.j-k { color: var(--k); } .j-s { color: var(--s); } .j-n { color: var(--n); } .j-b { color: var(--b); } .j-x { color: var(--x); }
+
+.empty { padding: 60px 24px; text-align: center; color: var(--muted); }
+.empty b { display: block; color: var(--text); font-weight: 500; font-size: 14px; margin-bottom: 4px; }
+.home { padding: 26px 22px; max-width: 760px; }
+.home h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+.grid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.grid-list button { background: var(--panel); border: 0; padding: 12px 14px; text-align: left; cursor: pointer; min-width: 0; }
+.grid-list button:hover { background: var(--accent-soft); }
+.grid-list button b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid-list button span { color: var(--faint); font-size: 12px; }
+
+.stats { padding: 18px; display: grid; gap: 18px; overflow: auto; }
+.figures { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
+.figures div { padding: 14px 16px; border-right: 1px solid var(--line); }
+.figures div:last-child { border-right: 0; }
+.figures span { display: block; color: var(--muted); font-size: 12px; }
+.figures b { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+table.plain { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+table.plain th, table.plain td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+table.plain th { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+
+/* Drawer editor */
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 92%); background: var(--panel); border-left: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; z-index: 5; transform: translateX(100%); visibility: hidden; transition: transform .16s ease, visibility 0s .16s; }
+.drawer.open { transform: none; visibility: visible; transition: transform .16s ease; }
+.drawer header { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--line); }
+.drawer header b { font-weight: 600; }
+.drawer header .id { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor { flex: 1; position: relative; display: flex; min-height: 0; }
+.editor textarea { flex: 1; border: 0; resize: none; padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; background: var(--sunk); tab-size: 2; outline: none; }
+.drawer footer { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.drawer footer .error-line { flex: 1; }
+
+/* Modal + toast */
+.scrim { position: fixed; inset: 0; background: rgba(10, 14, 12, 0.35); display: grid; place-items: center; overflow: auto; padding: 12px 0; z-index: 20; }
+.modal { width: min(420px, 92vw); padding: 20px; outline: none; }
+.modal h3 { margin: 0 0 6px; font-size: 15px; }
+.modal p { margin: 0 0 16px; color: var(--muted); }
+.modal .row { justify-content: flex-end; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 7px; font-size: 13px; z-index: 30; box-shadow: var(--shadow); }
+.toast.err { background: var(--danger); color: #fff; }
+.loading { opacity: .55; pointer-events: none; }
+@media (max-width: 760px) {
+  .body { grid-template-columns: minmax(0, 1fr); }
+  .toolbar, .head, .agg-bar { flex-wrap: wrap; }
+  .conn-pill, .bar .name { display: none; }
+  .side { display: none; }
+  .query { grid-template-columns: 1fr; }
+  .figures { grid-template-columns: repeat(2, 1fr); }
+}
+#crumbs button { border: 0; background: transparent; padding: 0; cursor: pointer; }
+#crumbs > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#crumbs .sep, #crumb-home { flex: none; }
+#crumbs button:hover { text-decoration: underline; }
+.schema { table-layout: fixed; min-width: 720px; }
+.schema td { vertical-align: top; overflow-wrap: anywhere; }
+.schema .bar-line { display: block; height: 4px; border-radius: 2px; background: var(--sunk); margin-top: 5px; overflow: hidden; }
+.schema .bar-line i { display: block; height: 100%; background: var(--accent); }
+.schema .type { display: inline-block; margin-right: 10px; }
+.schema .val { display: inline-block; margin-right: 12px; font-family: var(--mono); font-size: 12px; }
+.schema .faint { color: var(--faint); font-size: 12px; }
+.modal .bulk-filter { font-family: var(--mono); font-size: 12px; background: var(--sunk); border-radius: 6px; padding: 8px 10px; margin: 0 0 12px; max-height: 90px; overflow: auto; overflow-wrap: anywhere; }
+.modal .bulk-docs { border: 1px solid var(--line); border-radius: 6px; overflow: auto; max-height: 170px; margin-bottom: 12px; }
+.modal .bulk-docs tr, .modal .bulk-docs .doc { cursor: default; }
+.modal .pipeline { min-height: 90px; margin-bottom: 12px; }
+.modal .error-line { margin-bottom: 10px; overflow-wrap: anywhere; }
+/* Menus, popovers and tools added in 0.2 */
+.pop { position: absolute; z-index: 15; min-width: 220px; max-width: 520px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: var(--shadow); padding: 4px; }
+.pop button.item { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: 5px; cursor: pointer; }
+.pop button.item:hover { background: var(--accent-soft); }
+.pop .item small { display: block; color: var(--faint); font-size: 11.5px; }
+.pop .item.mono { font-family: var(--mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pop .pop-title { padding: 6px 10px 4px; font-size: 11px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .06em; }
+.pop .pop-empty { padding: 10px; color: var(--faint); }
+.btn.sm { height: 26px; padding: 0 9px; font-size: 12.5px; }
+.head .actions { margin-left: auto; display: flex; gap: 6px; align-self: center; }
+.query.agg { grid-template-columns: 1fr; }
+.pipeline { width: 100%; min-height: 150px; resize: vertical; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--sunk); padding: 10px 12px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; tab-size: 2; }
+.pipeline:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.agg-bar { display: flex; align-items: center; gap: 8px; }
+.stage { border-bottom: 1px solid var(--line-strong); }
+.stage header { display: flex; align-items: baseline; gap: 10px; padding: 12px 18px; background: var(--sunk); position: sticky; left: 0; }
+.stage header b { font-family: var(--mono); font-size: 13px; }
+.stage header code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.stage header .muted { white-space: nowrap; }
+.stage .out { overflow-x: auto; }
+.stage .out tr, .stage .out .doc { cursor: default; }
+.stage .note { margin: 0; padding: 12px 18px; color: var(--muted); }
+.stage .note.bad { color: var(--danger); overflow-wrap: anywhere; }
+.toolbar .check { font-size: 12.5px; color: var(--muted); }
+.results.build { background: var(--bg); padding: 14px 18px 24px; }
+.card { position: relative; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; margin-bottom: 10px; }
+.card > header { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.card .grip { cursor: grab; color: var(--faint); padding: 2px 4px; line-height: 1; user-select: none; }
+.card .num { color: var(--faint); font-variant-numeric: tabular-nums; }
+.card select { height: 26px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--sunk); font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding: 0 4px; }
+.card .about { flex: 1; min-width: 0; color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .n { color: var(--muted); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card .tool { width: 26px; height: 26px; border: 0; background: transparent; border-radius: 5px; cursor: pointer; color: var(--muted); display: grid; place-items: center; flex: none; }
+.card .tool:hover:not(:disabled) { background: var(--sunk); color: var(--text); }
+.card .tool:disabled { opacity: .3; cursor: default; }
+.card .up svg { transform: rotate(-90deg); }
+.card .down svg { transform: rotate(90deg); }
+.card .cols { display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; }
+.card .edit { position: relative; padding: 10px; border-right: 1px solid var(--line); min-width: 0; }
+.card textarea { min-height: 0; display: block; }
+.card .out { overflow: auto; max-height: 260px; min-width: 0; }
+.card .out tr, .card .out .doc { cursor: default; }
+.card .note { margin: 0; padding: 14px 16px; color: var(--muted); }
+.card .note.bad { color: var(--danger); overflow-wrap: anywhere; }
+.card.off { opacity: .6; }
+.card.off .cols { display: none; }
+.card.off > header { border-bottom: 0; }
+.card.before::before, .card.after::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--accent); }
+.card.before::before { top: -7px; }
+.card.after::after { bottom: -7px; }
+.sugg { position: absolute; z-index: 12; left: 10px; right: 10px; top: calc(100% - 6px); max-height: 220px; overflow: auto; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 7px; box-shadow: var(--shadow); padding: 4px; }
+.sugg div { padding: 5px 8px; border-radius: 5px; font-family: var(--mono); font-size: 12px; cursor: pointer; }
+.sugg div[aria-selected=true] { background: var(--accent-soft); color: var(--accent-ink); }
+.qlabel .sugg { left: 0; right: 0; min-width: 200px; top: calc(100% + 4px); }
+.pop .input { width: calc(100% - 12px); margin: 2px 6px 6px; height: 28px; }
+.field-list { max-height: 300px; overflow: auto; }
+.field-list label { display: flex; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-family: var(--mono); font-size: 12px; }
+.field-list label[hidden] { display: none; }
+.field-list label:hover { background: var(--accent-soft); }
+.field-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 2px 10px; margin-top: 4px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.final { background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; margin-top: 16px; overflow: hidden; }
+.final h3 { margin: 0; padding: 10px 14px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.final .out { overflow: auto; max-height: 70vh; }
+.final tr, .final .doc { cursor: default; }
+@media (max-width: 1000px) {
+  .card .cols { grid-template-columns: minmax(0, 1fr); }
+  .card .edit { border-right: 0; border-bottom: 1px solid var(--line); }
+  .card .about { visibility: hidden; }
+}
+.verdict { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 7px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; margin-bottom: 14px; }
+.verdict.warn { background: var(--danger-soft); color: var(--danger); }
+.verdict i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0; font-family: var(--mono); font-size: 12px; }
+.chain span { padding: 3px 8px; border-radius: 5px; background: var(--sunk); border: 1px solid var(--line); }
+.chain em { color: var(--faint); font-style: normal; }
+.modal.wide { width: min(640px, 94vw); }
+.modal details { margin-top: 12px; }
+.modal details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+.modal details pre { max-height: 260px; overflow: auto; background: var(--sunk); padding: 10px; border-radius: 6px; margin-top: 8px; }
+.modal .figures { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 4px; }
+.modal .figures b { font-size: 17px; }
+.modal .input { margin-bottom: 14px; }
+.modal label.check { margin: -4px 14px 14px 0; }
+.idx-form { display: grid; grid-template-columns: 1fr 160px auto; gap: 8px; align-items: center; }
+.idx-form .opts { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.idx-form .opts .input { width: 120px; height: 28px; }
+.section-title { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 8px; text-transform: uppercase; letter-spacing: .06em; }
+.side .foot { padding: 8px 10px; border-top: 1px solid var(--line); }
+.side .foot .btn { width: 100%; justify-content: center; }
+.db-row .add { flex: none; margin-left: 4px; opacity: 0; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 4px; color: var(--muted); }
+.db-row:hover .add { opacity: 1; }
+.db-row .add:hover { background: var(--sunk); color: var(--text); }
+.id-copy { cursor: copy; }
+.id-copy:hover { color: var(--accent-ink); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="leaf" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#0E7C66"/><g transform="rotate(-28 60 60)"><path d="M60 16 C90 30 96 70 60 106 C24 70 30 30 60 16Z" fill="#E8F7EF"/><line x1="60" y1="34" x2="60" y2="90" stroke="#0E7C66" stroke-width="7" stroke-linecap="round"/><line x1="60" y1="34" x2="50" y2="44" stroke="#0E7C66" stroke-width="7" stroke-linecap="round"/></g></symbol>
+  <symbol id="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="moon" viewBox="0 0 16 16"><path d="M13.5 9.6A5.5 5.5 0 0 1 6.4 2.5a5.5 5.5 0 1 0 7.1 7.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="caret" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="coll" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 6.5h11" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.8V8l2.2 1.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="copy" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 10.5V3.8C3 3.4 3.4 3 3.8 3h6.7" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="refresh" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5V5h-2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- Connect screen -->
+<section id="connect">
+  <div class="top"><button class="icon theme-toggle" title="Switch theme" aria-label="Switch theme"></button></div>
+  <div class="wrap">
+    <div class="connect-box">
+      <div class="brand" style="color:var(--accent)"><svg width="26" height="26"><use href="#leaf"/></svg><span class="name" style="color:var(--text)">OneLeaf</span></div>
+      <p class="tagline">Lightweight MongoDB admin in your browser</p>
+      <!-- The script sends this form. Without it nothing may be sent, or the password would end up in the address. -->
+      <form class="panel connect-form" id="connect-form" method="post" onsubmit="return false" autocomplete="off">
+        <div>
+          <label class="field-label" for="uri">Connection string</label>
+          <input class="input uri" id="uri" spellcheck="false" placeholder="mongodb://localhost:27017" autofocus>
+        </div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="save"> Save this connection</label>
+          <input class="input" id="save-name" placeholder="Name (optional)" style="max-width:200px;height:28px" hidden>
+        </div>
+        <div class="error-line" id="connect-error"></div>
+        <div class="row end">
+          <span class="muted" style="font-size:12px">Runs on your computer. Nothing leaves it.</span>
+          <button class="btn primary" type="submit" id="connect-btn">Connect</button>
+        </div>
+      </form>
+      <div class="saved" id="saved" hidden>
+        <h3>Saved</h3>
+        <ul class="panel saved-list" id="saved-list"></ul>
+      </div>
+      <p class="note">Made for local development and test databases, not production.<br>Saved connections keep everything except the password.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Main app -->
+<section id="app" hidden>
+  <div class="bar">
+    <div class="brand" style="color:var(--accent)"><svg width="20" height="20"><use href="#leaf"/></svg><span class="name" style="color:var(--text)">OneLeaf</span></div>
+    <span class="conn-pill" id="conn-pill"><i></i><span id="conn-label"></span></span>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="spacer"></div>
+    <button class="icon theme-toggle" title="Switch theme" aria-label="Switch theme"></button>
+    <button class="btn ghost" id="disconnect">Disconnect</button>
+  </div>
+  <div class="body">
+    <aside class="side">
+      <div class="search"><input class="input" id="tree-filter" placeholder="Filter collections" spellcheck="false"></div>
+      <nav class="tree" id="tree"></nav>
+      <div class="foot"><button class="btn sm ghost" id="new-db"><svg width="12" height="12"><use href="#plus"/></svg> New database</button></div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const TOKEN = '__ONELEAF_TOKEN__';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtInt = (n) => (n == null ? '–' : Number(n).toLocaleString());
+const fmtBytes = (n) => {
+  if (n == null) return '–';
+  const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; n = Number(n);
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + ' ' + u[i];
+};
+const icon = (id, size = 15) => `<svg width="${size}" height="${size}"><use href="#${id}"/></svg>`;
+
+/* ---------- What this browser remembers ---------- */
+// localStorage can be full or blocked. Then things are remembered until the page is closed.
+const unsaved = new Map();
+const kept = {
+  getItem(k) { if (unsaved.has(k)) return unsaved.get(k); try { return localStorage.getItem(k); } catch (_) { return null; } },
+  setItem(k, v) { try { localStorage.setItem(k, v); unsaved.delete(k); } catch (_) { unsaved.set(k, v); } },
+  removeItem(k) { unsaved.delete(k); try { localStorage.removeItem(k); } catch (_) { /* blocked */ } },
+};
+
+/* ---------- Theme ---------- */
+const media = window.matchMedia('(prefers-color-scheme: dark)');
+function currentTheme() { return kept.getItem('oneleaf.theme') || (media.matches ? 'dark' : 'light'); }
+function applyTheme() {
+  const t = currentTheme();
+  document.documentElement.dataset.theme = t;
+  $$('.theme-toggle').forEach((b) => {
+    b.innerHTML = icon(t === 'dark' ? 'sun' : 'moon', 16);
+    b.title = t === 'dark' ? 'Switch to light' : 'Switch to dark';
+  });
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.theme-toggle')) return;
+  kept.setItem('oneleaf.theme', currentTheme() === 'dark' ? 'light' : 'dark');
+  applyTheme();
+});
+media.addEventListener('change', applyTheme);
+const urlTheme = new URLSearchParams(location.search).get('theme');
+if (urlTheme === 'dark' || urlTheme === 'light') kept.setItem('oneleaf.theme', urlTheme);
+applyTheme();
+
+/* ---------- API ---------- */
+async function api(action, body = {}) {
+  const stopped = 'The OneLeaf server stopped. Start it again and reload.';
+  const res = await fetch('/api/' + action, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-OneLeaf-Token': TOKEN },
+    body: JSON.stringify(state.connId ? { connId: state.connId, ...body } : body),
+  }).catch(() => { throw new Error(stopped); });
+  const data = await res.json().catch(() => ({ error: stopped }));
+  if (res.status === 403) throw new Error('OneLeaf was restarted. Copy any unsaved text, then reload this page.');
+  if (res.status === 401 && state.connId) { showConnect(); }
+  if (!res.ok || data.error) throw Object.assign(new Error(data.error || 'Something went wrong.'), { changed: data.changed });
+  return data;
+}
+
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast' + (isErr ? ' err' : ''); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), isErr ? 5000 : 2200);
+}
+function copy(text, what = 'Copied') {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(what), () => toast("Couldn't copy", true));
+}
+
+/* ---------- Modals and popovers ---------- */
+// Only the dialog on top can be used, not the page or the dialogs behind it. Toasts are outside of those.
+function holdPage() {
+  const behind = [$('#app'), $('#connect'), ...$$('.scrim')], top = $('.scrim') && behind.pop();
+  behind.forEach((el) => { el.inert = !!top; });
+  if (top) top.inert = false;
+  return top;
+}
+// Holding Enter down must not press the button that has the focus again and again.
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.repeat && e.target.closest('button')) e.preventDefault(); });
+// modal({ title, text, html, input, inputValue, placeholder, confirm, danger, requireText, wide, cancel })
+function modal(o) {
+  return new Promise((resolve) => {
+    closePop();
+    const back = document.activeElement;
+    const scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    scrim.innerHTML = `<div class="panel modal${o.wide ? ' wide' : ''}" role="dialog" aria-modal="true" tabindex="-1">
+      <h3>${esc(o.title)}</h3>${o.text ? `<p>${o.text}</p>` : ''}${o.html || ''}
+      ${o.submit ? '<div class="error-line" id="m-error" role="alert"></div>' : ''}${o.input || o.requireText ? `<input class="input" id="m-input" spellcheck="false" autocomplete="off" placeholder="${esc(o.placeholder || o.requireText || '')}" value="${esc(o.inputValue || '')}">` : ''}
+      <div class="row">${o.cancel === false ? '' : '<button class="btn" data-a="no">Cancel</button>'}${o.confirm ? `<button class="btn ${o.danger ? 'solid-danger' : 'primary'}" data-a="yes">${esc(o.confirm)}</button>` : ''}</div></div>`;
+    document.body.appendChild(scrim);
+    holdPage();
+    const inp = $('#m-input', scrim), yes = $('[data-a="yes"]', scrim);
+    const sync = () => { if (yes && o.requireText) yes.disabled = inp.value !== o.requireText; };
+    sync();
+    let busy = false;
+    const done = (v) => {
+      if (busy) return;
+      scrim.remove();
+      const top = holdPage();
+      if (back && back.isConnected) back.focus({ preventScroll: true });
+      if (top && !top.contains(document.activeElement)) $('.modal', top).focus(); // so that Escape works there
+      resolve(v);
+    };
+    // With o.submit the dialog stays open until the work is done, and shows its error if it fails.
+    const accept = async () => {
+      if (busy) return;
+      if (!o.submit) return done(value());
+      busy = true; yes.disabled = true; $('#m-error', scrim).textContent = '';
+      let result;
+      try { result = await o.submit(scrim); busy = false; done(result); } catch (err) {
+        busy = false; yes.disabled = false; sync();
+        $('#m-error', scrim).textContent = err.message;
+        ($('textarea', scrim) || yes).focus(); // the disabled button lost the focus, and Escape needs it in here
+      }
+    };
+    const value = () => (o.collect ? o.collect(scrim) : inp ? inp.value.trim() : true);
+    let pressed; // a click also ends on the scrim after dragging from the dialog, e.g. to select text
+    scrim.addEventListener('mousedown', (e) => { pressed = e.target; if (pressed === scrim) e.preventDefault(); }); // keeps the focus
+    scrim.addEventListener('click', (e) => {
+      if ((e.target === scrim && pressed === scrim) || e.target.dataset.a === 'no') return done(null);
+      if (e.target.closest('[data-a="yes"]') && !yes.disabled) accept();
+    });
+    scrim.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); done(null); } // or the page would handle it too
+      if (e.key === 'Enter' && e.target.matches('input') && yes) {
+        e.preventDefault(); // or it would also press the button that gets the focus back
+        const empty = $$('input', scrim).find((x) => !x.value.trim() && x !== e.target);
+        if (empty) empty.focus(); else if (!yes.disabled && !e.repeat) accept();
+      }
+    });
+    if (inp) inp.addEventListener('input', sync);
+    const ta = $('textarea', scrim);
+    (ta || $('input', scrim) || $('[data-a="no"]', scrim) || yes).focus();
+    if (ta && o.caret) ta.setSelectionRange(o.caret, o.caret);
+    if (inp && o.inputValue) inp.select();
+  });
+}
+
+let openPop = null;
+function closePop() { if (openPop) { openPop.remove(); openPop = null; } }
+function popover(anchor, html, onPick) {
+  closePop();
+  const p = document.createElement('div');
+  p.className = 'pop';
+  p.innerHTML = html;
+  document.body.appendChild(p);
+  const r = anchor.getBoundingClientRect();
+  const w = p.offsetWidth;
+  p.style.top = (r.bottom + 4 + window.scrollY) + 'px';
+  p.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+  p.addEventListener('click', (e) => { const it = e.target.closest('[data-k]'); if (it) { closePop(); onPick(it.dataset.k); } });
+  openPop = p;
+  setTimeout(() => document.addEventListener('click', function off(e) {
+    if (openPop !== p) return document.removeEventListener('click', off);
+    if (!p.contains(e.target)) { closePop(); document.removeEventListener('click', off); }
+  }), 0);
+}
+
+/* ---------- Query history (kept in this browser only) ---------- */
+function histKey(kind) { return `oneleaf.history.${kind}.${state.label}.${state.db}.${state.coll}`; }
+function getHistory(kind) { try { return JSON.parse(kept.getItem(histKey(kind))) || []; } catch (_) { return []; } }
+function addHistory(kind, entry) {
+  const sig = JSON.stringify(entry);
+  const list = [entry, ...getHistory(kind).filter((e) => JSON.stringify(e) !== sig)].slice(0, 15);
+  kept.setItem(histKey(kind), JSON.stringify(list));
+}
+
+/* ---------- Fields to show, for each collection (kept in this browser only) ---------- */
+const shownKey = (db, coll) => `oneleaf.fields.${state.label}.${db}.${coll}`;
+function getShown(db, coll) { try { const v = JSON.parse(kept.getItem(shownKey(db, coll))); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch (_) { return []; } }
+function setShown(paths) {
+  state.shown = paths;
+  if (paths.length) kept.setItem(shownKey(state.db, state.coll), JSON.stringify(paths)); else kept.removeItem(shownKey(state.db, state.coll));
+  $('#q-fields').textContent = fieldsLabel();
+  renderResults();
+}
+const fieldsLabel = () => (state.shown.length ? `Fields (${state.shown.length})` : 'Fields');
+const has = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
+// The value at a path like "a.b"; for a list, the values in its items.
+function valueAt(v, path) {
+  if (Array.isArray(v)) { const all = v.map((x) => valueAt(x, path)).filter((x) => x !== undefined); return all.length ? all : undefined; }
+  if (has(v, path)) return v[path];
+  const dot = path.indexOf('.');
+  return dot > 0 && has(v, path.slice(0, dot)) ? valueAt(v[path.slice(0, dot)], path.slice(dot + 1)) : undefined;
+}
+// The document with only the fields at these paths.
+function onlyFields(v, paths) {
+  if (Array.isArray(v)) return v.map((x) => onlyFields(x, paths));
+  if (!v || typeof v !== 'object') return v;
+  const out = Object.create(null); // a field can be named __proto__
+  for (const k of Object.keys(v)) {
+    if (paths.includes(k)) { out[k] = v[k]; continue; }
+    const inside = paths.filter((p) => p.startsWith(`${k}.`)).map((p) => p.slice(k.length + 1));
+    if (inside.length && v[k] && typeof v[k] === 'object') out[k] = onlyFields(v[k], inside);
+  }
+  return out;
+}
+async function pickFields(anchor) {
+  const { db, coll } = state;
+  await loadFields();
+  if (!anchor.isConnected || state.db !== db || state.coll !== coll || $('.scrim')) return;
+  const fields = [...new Set([...docFields(), ...state.shown])];
+  popover(anchor, `<div class="pop-title">Fields to show</div>${fields.length ? `
+    <input class="input" id="f-find" placeholder="Find a field" spellcheck="false" autocomplete="off" aria-label="Find a field">
+    <div class="field-list">${fields.map((p) => `<label class="check" title="${esc(p)}"><input type="checkbox" value="${esc(p)}" ${state.shown.includes(p) ? 'checked' : ''}> <span>${esc(p)}</span></label>`).join('')}</div>
+    <div class="field-foot"><span>Tick none to show all.</span><button class="btn sm" id="f-all">Show all</button></div>` : '<div class="pop-empty">No fields yet.</div>'}`, () => {});
+  if (!fields.length) return;
+  const list = $('.field-list', openPop), boxes = $$('input', list);
+  list.style.maxHeight = `${Math.max(90, Math.min(300, window.innerHeight - list.getBoundingClientRect().top - 60))}px`; // keep it on screen
+  list.addEventListener('change', () => setShown(boxes.filter((b) => b.checked).map((b) => b.value)));
+  $('#f-all').addEventListener('click', () => { boxes.forEach((b) => { b.checked = false; }); setShown([]); });
+  $('#f-find').addEventListener('input', (e) => { const w = e.target.value.trim().toLowerCase(); boxes.forEach((b) => { b.parentElement.hidden = !b.value.toLowerCase().includes(w); }); });
+  $('#f-find').focus();
+}
+
+/* ---------- State ---------- */
+// By database: the names of its collections, why they couldn't be loaded, and the newest request for them.
+const noColls = () => ({ colls: Object.create(null), collErrors: Object.create(null), collJobs: Object.create(null) });
+const state = {
+  connId: null, label: '', version: '', databases: [], ...noColls(), open: new Set(),
+  db: null, coll: null, view: kept.getItem('oneleaf.view') || 'table', tab: 'docs',
+  filter: '', sort: '', skip: 0, limit: 20, result: null, editing: null,
+  pipeline: '', aggResult: null, aggLimit: 50,
+  aggMode: kept.getItem('oneleaf.agg') === 'text' ? 'text' : 'cards', autoPreview: kept.getItem('oneleaf.autopreview') !== 'off',
+  stages: null, previewJob: {}, fields: null, // the pipeline builder
+  shown: [], // the fields to show in the Documents tab; none means all
+  schema: null, schemaFilter: '', schemaSample: 1000,
+};
+
+/* ---------- Connect screen ---------- */
+const SECRET_LABELS = { tlsCertificateKeyFilePassword: 'Key file password', proxyPassword: 'Proxy password', passphrase: 'Key passphrase', AWS_SESSION_TOKEN: 'AWS session token' };
+function renderSaved(list) {
+  const box = $('#saved'), ul = $('#saved-list');
+  box.hidden = !list.length;
+  ul.innerHTML = list.map((c) => `
+    <li data-id="${esc(c.id)}" data-pw="${c.needsPassword ? 1 : 0}">
+      <div class="who"><b>${esc(c.name)}</b><span>${esc(c.user ? c.user + '@' : '')}${esc(c.host)}</span></div>
+      ${c.needsPassword ? '<input class="input pw" type="password" placeholder="Password" style="width:130px;height:28px">' : ''}
+      ${(c.secrets || []).map((s) => `<input class="input pw" type="password" data-secret="${esc(s)}" placeholder="${esc(SECRET_LABELS[s] || s)}" title="${esc(s)}" style="width:130px;height:28px">`).join('')}
+      <button class="btn use" type="button">Connect</button>
+      <button class="icon rm" type="button" title="Remove" aria-label="Remove">${icon('x', 14)}</button>
+    </li>`).join('');
+}
+$('#saved-list').addEventListener('click', async (e) => {
+  const li = e.target.closest('li'); if (!li) return;
+  if (e.target.closest('.rm')) { try { renderSaved((await api('savedRemove', { id: li.dataset.id })).saved); } catch (err) { toast(err.message, true); } return; }
+  if (e.target.closest('.use')) {
+    const empty = $$('.pw', li).find((i) => !i.value);
+    if (empty) { empty.focus(); return; }
+    const pw = $('.pw:not([data-secret])', li);
+    const secrets = Object.fromEntries($$('[data-secret]', li).map((i) => [i.dataset.secret, i.value]));
+    doConnect({ savedId: li.dataset.id, password: pw ? pw.value : undefined, secrets });
+  }
+});
+$('#saved-list').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.pw')) e.target.closest('li').querySelector('.use').click(); });
+$('#save').addEventListener('change', (e) => { $('#save-name').hidden = !e.target.checked; });
+$('#connect-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const uri = $('#uri').value.trim() || 'mongodb://localhost:27017';
+  doConnect({ uri, save: $('#save').checked, name: $('#save-name').value });
+});
+
+async function doConnect(body) {
+  const btn = $('#connect-btn');
+  if (btn.disabled) return; // e.g. after a double click
+  $('#connect-error').textContent = '';
+  btn.disabled = true; btn.textContent = 'Connecting…';
+  try {
+    state.connId = null;
+    const r = await api('connect', body);
+    Object.assign(state, { connId: r.connId, label: r.label, version: r.version, databases: r.databases, ...noColls(), open: new Set(), db: null, coll: null });
+    renderSaved(r.saved);
+    $('#uri').value = '';
+    showApp();
+    if (r.databases.length === 1) toggleDb(r.databases[0].name, true);
+    if (r.saveError) toast(r.saveError, true);
+  } catch (err) {
+    $('#connect-error').textContent = err.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Connect';
+  }
+}
+
+function showConnect() {
+  state.connId = null;
+  $('#app').hidden = true; $('#connect').hidden = false;
+  $('#uri').focus();
+  api('meta').then((m) => renderSaved(m.saved)).catch(() => {});
+}
+function showApp() {
+  $('#connect').hidden = true; $('#app').hidden = false;
+  $('#conn-label').textContent = state.label + (state.version ? '  ·  v' + state.version : '');
+  renderTree(); renderMain(); renderCrumbs();
+}
+$('#disconnect').addEventListener('click', async () => { if (!(await mayLeave())) return; closeDrawer(); try { await api('disconnect'); } catch (_) {} showConnect(); });
+
+/* ---------- Sidebar ---------- */
+function renderTree() {
+  const q = $('#tree-filter').value.trim().toLowerCase();
+  const html = state.databases.map((d) => {
+    const colls = state.colls[d.name], failed = state.collErrors[d.name];
+    const open = state.open.has(d.name) || (q && (colls || failed));
+    let inner = '';
+    if (open) {
+      if (!colls) inner = `<div class="hint">${failed ? "Couldn't load the collections. Click the database to try again." : 'Loading…'}</div>`;
+      else {
+        const shown = colls.filter((c) => !q || c.name.toLowerCase().includes(q) || d.name.toLowerCase().includes(q));
+        inner = shown.length ? shown.map((c) => `
+          <button class="coll-row${state.db === d.name && state.coll === c.name ? ' active' : ''}" data-db="${esc(d.name)}" data-coll="${esc(c.name)}" title="${esc(c.name)}">
+            ${icon('coll', 13)}<span>${esc(c.name)}</span>
+          </button>`).join('') : `<div class="hint">${colls.length ? 'No match' : 'No collections'}</div>`;
+      }
+    }
+    if (q && colls && !d.name.toLowerCase().includes(q) && !colls.some((c) => c.name.toLowerCase().includes(q))) return '';
+    return `<div class="db${open ? ' open' : ''}">
+      <button class="db-row" data-db="${esc(d.name)}" title="${esc(d.name)}"><svg class="caret" width="14" height="14"><use href="#caret"/></svg><span class="name">${esc(d.name)}</span><span class="size">${d.sizeOnDisk != null ? fmtBytes(d.sizeOnDisk) : ''}</span><span class="add" data-add="${esc(d.name)}" title="New collection in ${esc(d.name)}">${icon('plus', 12)}</span></button>
+      <div class="colls">${inner}</div></div>`;
+  }).join('');
+  $('#tree').innerHTML = html || '<div class="hint">No databases</div>';
+}
+$('#tree').addEventListener('click', (e) => {
+  const add = e.target.closest('[data-add]');
+  if (add) { e.stopPropagation(); return newCollection(add.dataset.add); }
+  const c = e.target.closest('.coll-row');
+  if (c) return mayLeave().then((ok) => ok && openCollection(c.dataset.db, c.dataset.coll));
+  const d = e.target.closest('.db-row');
+  if (d) mayLeave().then((ok) => ok && toggleDb(d.dataset.db, true));
+});
+$('#tree-filter').addEventListener('input', () => {
+  if ($('#tree-filter').value.trim()) state.databases.forEach((d) => loadColls(d.name));
+  renderTree();
+});
+$('#new-db').addEventListener('click', newDatabase);
+
+// Loads the names of a database's collections, once, or again with force. Resolves when they are up to date.
+function loadColls(db, force) {
+  const { colls, collErrors, collJobs } = state;
+  if (!force && (colls[db] || collErrors[db] || collJobs[db])) return collJobs[db];
+  const draw = () => { renderTree(); if (state.db === db && !state.coll) renderMain(); };
+  if (collErrors[db]) { delete collErrors[db]; draw(); }
+  const job = collJobs[db] = (async () => {
+    let list, error;
+    try { list = (await api('collections', { db })).collections; } catch (err) { error = err.message; }
+    if (collJobs[db] !== job) return collJobs[db]; // there is a newer request
+    delete collJobs[db];
+    if (state.colls !== colls) return; // another connection by now
+    if (error && colls[db]) return toast(error, true); // keep the names from before
+    if (error) collErrors[db] = error;
+    else if (JSON.stringify(list) === JSON.stringify(colls[db])) return;
+    else colls[db] = list;
+    draw();
+  })();
+  return job;
+}
+async function refreshDatabases() {
+  const { connId } = state;
+  try {
+    const { databases } = await api('databases');
+    if (state.connId !== connId || JSON.stringify(databases) === JSON.stringify(state.databases)) return;
+    state.databases = databases;
+    renderTree();
+    if (!state.db) renderMain();
+  } catch (err) { toast(err.message, true); }
+}
+async function toggleDb(db, select) {
+  if (state.open.has(db) && state.db === db && !state.coll) state.open.delete(db);
+  else state.open.add(db);
+  if (select) { state.db = db; state.coll = null; closeDrawer(); renderMain(); renderCrumbs(); }
+  renderTree();
+  await loadColls(db, true);
+}
+async function showDatabases() {
+  if (!(await mayLeave())) return;
+  closeDrawer();
+  Object.assign(state, { db: null, coll: null });
+  renderMain(); renderCrumbs(); renderTree();
+  await refreshDatabases();
+}
+
+function renderCrumbs() {
+  const parts = [];
+  if (state.db) parts.push('<button type="button" id="crumb-home" title="Show all databases">Databases</button>', state.coll ? `<button type="button" id="crumb-db" title="Show all collections in ${esc(state.db)}"><b>${esc(state.db)}</b></button>` : `<b>${esc(state.db)}</b>`);
+  if (state.coll) parts.push(`<b>${esc(state.coll)}</b>`);
+  $('#crumbs').innerHTML = parts.join('<span class="sep">/</span>');
+  if ($('#crumb-home')) $('#crumb-home').addEventListener('click', showDatabases);
+  if ($('#crumb-db')) $('#crumb-db').addEventListener('click', async () => { if (await mayLeave()) toggleDb(state.db, true); });
+}
+
+/* ---------- Database and collection actions ---------- */
+// These ask about unsaved edits first, and again at the end: a document can be opened and edited while the server works.
+async function newDatabase() {
+  if (!(await mayLeave())) return;
+  const v = await modal({
+    title: 'New database', confirm: 'Create',
+    text: 'MongoDB creates a database together with its first collection.',
+    html: `<input class="input" id="m-db" placeholder="Database name" spellcheck="false" autocomplete="off"><input class="input" id="m-coll" placeholder="First collection name" spellcheck="false" autocomplete="off">`,
+    collect: (s) => ({ db: $('#m-db', s).value.trim(), coll: $('#m-coll', s).value.trim() }),
+  });
+  if (!v) return;
+  closeDrawer();
+  try {
+    await api('createCollection', v);
+    toast(`Created ${v.db}`);
+    await refreshDatabases();
+    state.colls[v.db] = null;
+    await loadColls(v.db, true);
+    if (await mayLeave()) openCollection(v.db, v.coll);
+  } catch (err) { toast(err.message, true); }
+}
+async function newCollection(db) {
+  if (!(await mayLeave())) return;
+  const name = await modal({ title: `New collection in ${db}`, input: true, placeholder: 'Collection name', confirm: 'Create' });
+  if (!name) return;
+  closeDrawer();
+  try {
+    await api('createCollection', { db, coll: name });
+    toast(`Created ${name}`);
+    state.open.add(db);
+    await loadColls(db, true);
+    if (await mayLeave()) openCollection(db, name);
+  } catch (err) { toast(err.message, true); }
+}
+async function renameCollection() {
+  if (!(await mayLeave())) return;
+  const { db, coll } = state;
+  const to = await modal({ title: `Rename ${coll}`, input: true, inputValue: coll, placeholder: 'New name', confirm: 'Rename' });
+  if (!to || to === coll) return;
+  closeDrawer();
+  try {
+    await api('renameCollection', { db, coll, to });
+    toast(`Renamed to ${to}`);
+    await loadColls(db, true);
+    if (await mayLeave()) openCollection(db, to);
+    else if (state.db === db && state.coll === coll) { state.coll = to; $('#main h1').textContent = to; renderTree(); renderCrumbs(); } // the open document lives there now
+  } catch (err) { toast(err.message, true); }
+}
+async function dropCollection() {
+  const { db, coll } = state;
+  const ok = await modal({
+    title: `Drop ${coll}?`, danger: true, confirm: 'Drop collection', requireText: coll,
+    text: `This deletes the collection, all its documents and its indexes for good. Type <b>${esc(coll)}</b> to confirm.`,
+  });
+  if (!ok) return;
+  try {
+    await api('dropCollection', { db, coll });
+    toast(`Dropped ${coll}`);
+    state.colls[db] = null;
+    if (state.db === db && state.coll === coll) { closeDrawer(); state.coll = null; renderMain(); renderCrumbs(); } // or another one was opened meanwhile
+    await loadColls(db, true);
+    await refreshDatabases();
+    if (state.db === db && !state.coll) renderMain();
+  } catch (err) { toast(err.message, true); }
+}
+async function dropDatabase() {
+  const db = state.db;
+  const ok = await modal({
+    title: `Drop ${db}?`, danger: true, confirm: 'Drop database', requireText: db,
+    text: `This deletes the database and every collection in it for good. Type <b>${esc(db)}</b> to confirm.`,
+  });
+  if (!ok) return;
+  try {
+    await api('dropDatabase', { db });
+    toast(`Dropped ${db}`);
+    if (state.db === db) Object.assign(state, { db: null, coll: null }); // or another one was opened meanwhile
+    delete state.colls[db]; delete state.collErrors[db]; delete state.collJobs[db]; state.open.delete(db);
+    await refreshDatabases();
+    if (!state.db) { closeDrawer(); renderMain(); renderCrumbs(); }
+  } catch (err) { toast(err.message, true); }
+}
+
+/* ---------- Main pane ---------- */
+function renderMain() {
+  const main = $('#main');
+  closePop();
+  if (!state.db) {
+    main.innerHTML = `<div class="home"><div class="row" style="margin-bottom:12px"><h2 style="margin:0">Databases</h2><span class="spacer"></span><button class="btn sm" id="home-new">New database</button></div>
+      <div class="grid-list">${state.databases.map((d) =>
+      `<button data-db="${esc(d.name)}" title="${esc(d.name)}"><b>${esc(d.name)}</b><span>${d.sizeOnDisk != null ? fmtBytes(d.sizeOnDisk) : ''}</span></button>`).join('')}</div></div>`;
+    $('#home-new').addEventListener('click', newDatabase);
+    $$('.grid-list button', main).forEach((b) => b.addEventListener('click', () => toggleDb(b.dataset.db, true)));
+    return;
+  }
+  if (!state.coll) {
+    const colls = state.colls[state.db], failed = state.collErrors[state.db];
+    const system = ['admin', 'local', 'config'].includes(state.db);
+    main.innerHTML = `<div class="home">
+      <div class="row" style="margin-bottom:12px"><h2 style="margin:0">${esc(state.db)}</h2><span class="spacer"></span>
+        <button class="btn sm" id="db-new">New collection</button>${system ? '' : '<button class="btn sm danger" id="db-drop">Drop database</button>'}</div>
+      ${failed ? `<div class="empty"><b>Couldn't load the collections</b>${esc(failed)}<br><br><button class="btn sm" id="db-retry">Try again</button></div>`
+      : !colls ? '<p class="muted">Loading…</p>' : colls.length
+      ? `<div class="grid-list">${colls.map((c) => `<button data-coll="${esc(c.name)}" title="${esc(c.name)}"><b>${esc(c.name)}</b><span>${esc(c.type === 'view' ? 'view' : 'collection')}</span></button>`).join('')}</div>`
+      : '<div class="empty"><b>No collections yet</b>Use New collection to add one.</div>'}</div>`;
+    $$('.grid-list button', main).forEach((b) => b.addEventListener('click', () => openCollection(state.db, b.dataset.coll)));
+    $('#db-new').addEventListener('click', () => newCollection(state.db));
+    if (failed) $('#db-retry').addEventListener('click', () => loadColls(state.db, true));
+    if ($('#db-drop')) $('#db-drop').addEventListener('click', dropDatabase);
+    return;
+  }
+  const tabs = [['docs', 'Documents'], ['agg', 'Aggregate'], ['schema', 'Schema'], ['indexes', 'Indexes'], ['stats', 'Stats']];
+  main.innerHTML = `
+    <div class="head"><h1>${esc(state.coll)}</h1><span class="count" id="count"></span>
+      <div class="actions"><button class="btn sm ghost" id="c-rename">Rename</button><button class="btn sm ghost danger" id="c-drop">Drop</button></div></div>
+    <div class="tabs">${tabs.map(([k, l]) => `<button class="tab${state.tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
+    <div id="tab-body" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+    <div class="drawer" id="drawer">
+      <header><b id="d-title">Document</b><span class="id id-copy" id="d-id" title="Copy _id"></span><span class="spacer"></span>
+        <button class="btn sm ghost" id="d-dup" title="Open a copy without _id">Duplicate</button>
+        <button class="icon" id="d-copy" title="Copy JSON" aria-label="Copy JSON">${icon('copy')}</button>
+        <button class="icon" id="d-close" title="Close (Esc)" aria-label="Close">${icon('x', 14)}</button></header>
+      <div class="editor"><textarea id="d-text" spellcheck="false" aria-label="Document JSON"></textarea></div>
+      <footer><span class="error-line" id="d-error"></span>
+        <button class="btn danger" id="d-delete">Delete</button>
+        <button class="btn primary" id="d-save">Save <span class="kbd" style="border-color:rgba(255,255,255,.4);color:inherit;opacity:.8">⌘S</span></button></footer>
+    </div>`;
+  $$('.tab', main).forEach((t) => t.addEventListener('click', async () => { if (!(await mayLeave())) return; closeDrawer(); state.tab = t.dataset.tab; renderMain(); }));
+  $('#c-rename').addEventListener('click', renameCollection);
+  $('#c-drop').addEventListener('click', dropCollection);
+  $('#d-close').addEventListener('click', async () => { if (await mayLeave()) closeDrawer(); });
+  $('#d-save').addEventListener('click', saveDoc);
+  $('#d-delete').addEventListener('click', confirmDelete);
+  $('#d-copy').addEventListener('click', () => copy($('#d-text').value));
+  $('#d-id').addEventListener('click', () => { const id = state.editing && state.editing._id; copy(typeof id === 'string' ? id : $('#d-id').textContent, 'Copied _id'); });
+  $('#d-dup').addEventListener('click', () => {
+    if (!state.editing) return; // the closed editor still takes keys
+    const refuse = (why) => { $('#d-error').textContent = why; };
+    const text = $('#d-text').value;
+    let doc; try { doc = JSON.parse(text); } catch (_) { return refuse(`This isn't valid JSON, so it can't be duplicated. Names need double quotes, and ObjectId("…") is written { "$oid": "…" }.`); }
+    if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return refuse('A document must be a JSON object.');
+    // Numbers go through as marked strings, because JSON.parse rounds those beyond 2^53.
+    const mark = `${Math.random()}:`;
+    doc = JSON.parse(text.replace(/"(?:[^"\\]|\\.)*"|-?\d[\d.eE+-]*/g, (x) => (x[0] === '"' ? x : `"${mark}${x}"`)));
+    delete doc._id;
+    openDrawer(null, JSON.stringify(doc, null, 2).replace(new RegExp(`"${mark}([^"]*)"`, 'g'), '$1'), state.editing._id);
+  });
+  $('#d-text').addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); saveDoc(); }
+    if (e.key === 'Tab') { e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText('  ', s, t.selectionEnd, 'end'); }
+  });
+  if (state.tab === 'stats') renderStats();
+  else if (state.tab === 'indexes') renderIndexes();
+  else if (state.tab === 'agg') renderAggTab();
+  else if (state.tab === 'schema') renderSchemaTab();
+  else renderDocsTab();
+  if (state.result) $('#count').textContent = fmtInt(state.result.total) + ' documents';
+}
+
+function openCollection(db, coll) {
+  Object.assign(state, { db, coll, filter: '', sort: '', skip: 0, result: null, tab: 'docs', pipeline: '', aggResult: null, stages: null, previewJob: {}, fields: null, shown: getShown(db, coll), schema: null, schemaFilter: '' });
+  findSeq++; aggSeq++; schemaSeq++; // drop replies still on their way for the previous collection
+  state.open.add(db);
+  closeDrawer(); renderTree(); renderCrumbs(); renderMain();
+}
+
+/* ---------- Documents tab ---------- */
+function renderDocsTab() {
+  const body = $('#tab-body');
+  body.innerHTML = `
+    <form class="query" id="qform">
+      <label class="qlabel"><em>Filter</em><input class="input" id="q-filter" spellcheck="false" placeholder='{ "status": "active" }' autocomplete="off" aria-label="Filter" value="${esc(state.filter)}">${SUGGESTIONS}</label>
+      <label class="qlabel"><em>Sort</em><input class="input" id="q-sort" spellcheck="false" placeholder='{ "_id": -1 }' autocomplete="off" aria-label="Sort" value="${esc(state.sort)}">${SUGGESTIONS}</label>
+      <button class="btn primary" type="submit">Find</button>
+      <button class="btn" type="button" id="q-insert">Insert</button>
+    </form>
+    <div class="toolbar">
+      <div class="seg"><button data-v="table" class="${state.view === 'table' ? 'on' : ''}">Table</button><button data-v="json" class="${state.view === 'json' ? 'on' : ''}">JSON</button></div>
+      <button class="icon" id="q-refresh" title="Refresh" aria-label="Refresh">${icon('refresh')}</button>
+      <button class="btn sm ghost" id="q-fields" title="Choose which fields to show">${fieldsLabel()}</button>
+      <button class="btn sm ghost" id="q-history" title="Recent queries">${icon('clock', 14)} History</button>
+      <button class="btn sm ghost" id="q-explain" title="How MongoDB runs this query">Explain</button>
+      <button class="btn sm ghost" id="q-export">Export</button>
+      <button class="btn sm ghost" id="q-import">Import</button>
+      <button class="btn sm ghost" id="q-update" title="Change every document that matches the filter">Bulk update</button>
+      <button class="btn sm ghost danger" id="q-delete" title="Delete every document that matches the filter">Bulk delete</button>
+      <input type="file" id="q-file" accept=".json,.ndjson,.jsonl,.csv,application/json,text/csv" hidden>
+      <span class="spacer"></span>
+      <div class="pager" id="pager"></div>
+    </div>
+    <div class="results" id="results"><div class="empty">Loading…</div></div>`;
+  const submit = () => { state.filter = $('#q-filter').value.trim(); state.sort = $('#q-sort').value.trim(); state.skip = 0; runFind(true); };
+  $('#qform').addEventListener('submit', (e) => { e.preventDefault(); submit(); });
+  $('#q-insert').addEventListener('click', async () => { if (await mayLeave()) openDrawer(null); });
+  bindSuggestions($('#qform'), docFields);
+  $('#qform').addEventListener('focusin', (e) => { if (e.target.matches('input')) loadFields(); });
+  $('#q-fields').addEventListener('click', (e) => pickFields(e.currentTarget));
+  $('#q-refresh').addEventListener('click', () => runFind());
+  $('#q-history').addEventListener('click', (e) => showHistory(e.currentTarget, 'find'));
+  $('#q-explain').addEventListener('click', () => showExplain({ filter: $('#q-filter').value.trim(), sort: $('#q-sort').value.trim() }));
+  $('#q-export').addEventListener('click', (e) => popover(e.currentTarget, `
+    <div class="pop-title">${state.filter ? 'Export matching documents' : 'Export the whole collection'}</div>
+    <button class="item" data-k="json">JSON<small>Extended JSON, keeps ObjectIds and dates</small></button>
+    <button class="item" data-k="csv">CSV<small>Nested fields become dotted columns</small></button>`, doExport));
+  $('#q-update').addEventListener('click', () => bulkChange('update'));
+  $('#q-delete').addEventListener('click', () => bulkChange('delete'));
+  $('#q-import').addEventListener('click', () => $('#q-file').click());
+  $('#q-file').addEventListener('change', doImport);
+  $$('.seg button', body).forEach((b) => b.addEventListener('click', () => {
+    state.view = b.dataset.v; kept.setItem('oneleaf.view', state.view);
+    $$('.seg button', body).forEach((x) => x.classList.toggle('on', x === b));
+    renderResults();
+  }));
+  if (state.result) renderResults(); else runFind();
+}
+
+// Change or delete every document that matches the filter, after showing how many there are.
+let bulkBusy = false;
+async function bulkChange(kind) {
+  if (bulkBusy) return;
+  bulkBusy = true;
+  try {
+    if (!(await mayLeave())) return;
+    closeDrawer();
+    const { db, coll } = state, filter = $('#q-filter').value.trim();
+    const all = !filter.replace(/[{}\s]/g, '');
+    const found = await api('find', { db, coll, filter, limit: 3 });
+    if (state.db !== db || state.coll !== coll || state.tab !== 'docs' || $('.scrim')) return; // another dialog can be open by now
+    if (!found.total) { toast(all ? 'This collection is empty.' : 'Nothing matches that filter.'); return; }
+    const n = `${fmtInt(found.total)} document${found.total === 1 ? '' : 's'}`, update = kind === 'update';
+    const shown = document.createElement('div');
+    drawDocs(shown, found.documents, 0, null);
+    const result = await modal({
+      title: `${update ? 'Update' : 'Delete'} ${all ? `all ${n}` : n}?`, wide: true, danger: !update, confirm: `${update ? 'Update' : 'Delete'} ${n}`,
+      text: `${all ? `There is no filter, so this ${update ? 'changes' : 'deletes'} <b>every document</b> in <b>${esc(coll)}</b>.` : `This ${update ? 'changes' : 'deletes'} every document in <b>${esc(coll)}</b> that matches this filter.`} This can't be undone.${all ? ` Type <b>${esc(coll)}</b> to confirm.` : ''}`,
+      html: `${all ? '' : `<div class="bulk-filter">${esc(filter)}</div>`}
+        ${update ? '<textarea class="pipeline" id="m-update" spellcheck="false" aria-label="Update">{ $set: {  } }</textarea>' : ''}
+        <p style="margin:0 0 6px">${found.total > found.documents.length ? `The first ${found.documents.length} of them:` : 'These are the documents:'}</p><div class="bulk-docs">${shown.innerHTML}</div>`,
+      requireText: all ? coll : undefined, caret: '{ $set: { '.length,
+      submit: (el) => api(update ? 'updateMany' : 'deleteMany', { db, coll, filter, all, ...(update ? { update: $('#m-update', el).value } : {}) }),
+    });
+    if (!result) { if (update && $('#results')) runFind(); return; } // it may have failed partway
+    toast(update ? `Updated ${fmtInt(result.modified)} of ${fmtInt(result.matched)}` : `Deleted ${fmtInt(result.deleted)}`);
+    if (state.db === db && state.coll === coll) { docsChanged(db, coll); if ($('#results')) runFind(); }
+  } catch (err) { toast(err.message, true); } finally { bulkBusy = false; }
+}
+
+// After documents changed: forget what a sample of them said.
+function docsChanged(db, coll) {
+  if (state.db !== db || state.coll !== coll) return;
+  schemaSeq++; state.schema = null; state.fields = null;
+  if (state.tab === 'schema') runSchema(); else if ($('#a-cards')) loadFields();
+}
+
+let findSeq = 0, aggSeq = 0, schemaSeq = 0;
+// Whether this is still what's on screen, after waiting for something.
+const isOpen = (db, coll, tab) => state.db === db && state.coll === coll && state.tab === tab;
+async function runFind(remember) {
+  const res = $('#results'); if (!res) return;
+  res.classList.add('loading');
+  state.result = null; // the last query's: coming back to this tab before the reply, or after an error, runs this one again
+  const showCount = (text) => { if ($('#count') && state.tab !== 'stats') $('#count').textContent = text; }; // Stats shows its own
+  // A slower, older query must not replace what's on screen now (e.g. after switching collection).
+  const seq = ++findSeq;
+  try {
+    const result = await api('find', { db: state.db, coll: state.coll, filter: state.filter, sort: state.sort, skip: state.skip, limit: state.limit });
+    if (seq !== findSeq) return;
+    // The page can be past the end, e.g. after deleting its last document: step back.
+    if (!result.documents.length && state.skip > 0) {
+      state.skip = Math.min(state.skip - state.limit, Math.floor((result.total - 1) / state.limit) * state.limit);
+      state.skip = Math.max(0, state.skip);
+      return runFind(remember);
+    }
+    state.result = result;
+    showCount(fmtInt(result.total) + ' documents');
+    if (remember && (state.filter || state.sort)) addHistory('find', { filter: state.filter, sort: state.sort });
+    renderResults();
+  } catch (err) {
+    if (seq !== findSeq) return;
+    state.result = null; showCount('');
+    res.innerHTML = `<div class="empty"><b>That query didn't run</b>${esc(err.message)}</div>`;
+    if ($('#pager')) $('#pager').innerHTML = '';
+  } finally { if (seq === findSeq) res.classList.remove('loading'); }
+}
+
+function showHistory(anchor, kind) {
+  const list = getHistory(kind);
+  const label = (h) => (kind === 'find' ? [h.filter || '{}', h.sort ? 'sort ' + h.sort : ''].filter(Boolean).join('  ·  ') : h.pipeline.replace(/\s+/g, ' '));
+  popover(anchor, `<div class="pop-title">Recent in ${esc(state.coll)}</div>${list.length
+    ? list.map((h, i) => `<button class="item mono" data-k="${i}" title="${esc(label(h))}">${esc(label(h))}</button>`).join('')
+    : '<div class="pop-empty">Queries you run here show up here.</div>'}`, (k) => {
+    const h = list[+k];
+    if (kind === 'find') { Object.assign(state, { filter: h.filter, sort: h.sort, skip: 0 }); $('#q-filter').value = h.filter; $('#q-sort').value = h.sort; runFind(true); }
+    else { state.pipeline = h.pipeline; state.stages = null; state.aggResult = null; renderAggTab(); runAgg(true); }
+  });
+}
+
+async function doExport(format) {
+  try {
+    const r = await api('exportDocs', { db: state.db, coll: state.coll, format, filter: state.filter, sort: state.sort });
+    const url = URL.createObjectURL(new Blob([r.body], { type: r.contentType }));
+    const a = document.createElement('a');
+    a.href = url; a.download = r.filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`Exported ${fmtInt(r.count)} documents`);
+  } catch (err) { toast(err.message, true); }
+}
+
+async function doImport(e) {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const { db, coll } = state; // another collection can be opened while the file is read or sent
+  const format = /\.csv$/i.test(file.name) ? 'csv' : /\.(json|ndjson|jsonl)$/i.test(file.name) ? 'json' : undefined;
+  const ok = await modal({ title: `Import ${file.name}?`, confirm: 'Import', text: `The documents in this file (${fmtBytes(file.size)}) will be added to <b>${esc(coll)}</b>. Existing documents stay as they are.` });
+  if (!ok) return;
+  try {
+    const bytes = await file.arrayBuffer();
+    let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (_) { throw new Error(`Nothing was imported: ${file.name} isn't saved as UTF-8. Save it as UTF-8 and import it again.`); }
+    const r = await api('importDocs', { db, coll, text, format });
+    if (r.failed) toast(`Imported ${fmtInt(r.inserted)}, ${fmtInt(r.failed)} failed: ${r.firstError || ''}`, true);
+    else toast(`Imported ${fmtInt(r.inserted)} documents`);
+    if (state.db === db && state.coll === coll) { state.skip = 0; state.result = null; docsChanged(db, coll); runFind(); }
+  } catch (err) { toast(err.message, true); }
+}
+
+async function showExplain(q) {
+  const { db, coll, tab } = state;
+  try {
+    const r = await api('explain', { db, coll, ...q });
+    if (!isOpen(db, coll, tab) || $('.scrim')) return;
+    const s = r.summary;
+    const verdict = s.usesIndex
+      ? `<div class="verdict"><i></i>Uses ${s.indexes.length > 1 ? 'indexes' : 'the index'} ${s.indexes.map((n) => `<span class="mono">${esc(n)}</span>`).join(', ')}</div>`
+      : `<div class="verdict warn"><i></i>${s.collectionScan ? 'Scans the whole collection. No index helps this query.' : 'No index is used.'}</div>`;
+    await modal({
+      title: 'How MongoDB runs this', wide: true, cancel: false, confirm: 'Done',
+      html: `${verdict}<div class="figures">
+        <div><span>Returned</span><b>${fmtInt(s.nReturned)}</b></div>
+        <div><span>Docs examined</span><b>${fmtInt(s.docsExamined)}</b></div>
+        <div><span>Keys examined</span><b>${fmtInt(s.keysExamined)}</b></div>
+        <div><span>Time</span><b>${fmtInt(s.executionTimeMillis)} ms</b></div></div>
+        <div class="chain">${s.stages.slice().reverse().map((st) => `<span>${esc(st)}</span>`).join('<em>→</em>')}</div>
+        ${s.rejectedPlans ? `<p class="muted" style="margin:0">${s.rejectedPlans} other plan${s.rejectedPlans > 1 ? 's were' : ' was'} considered.</p>` : ''}
+        <details><summary>Full plan</summary><pre class="json">${highlight(JSON.stringify(r.raw, null, 2))}</pre></details>`,
+    });
+  } catch (err) { toast(err.message, true); }
+}
+
+function renderPager() {
+  const r = state.result; const p = $('#pager'); if (!r || !p) return;
+  const from = r.total ? r.skip + 1 : 0, to = r.skip + r.documents.length;
+  p.innerHTML = `<span>${fmtInt(from)}–${fmtInt(to)} of ${fmtInt(r.total)}</span>
+    <button class="icon" id="pg-prev" ${r.skip <= 0 ? 'disabled' : ''} aria-label="Previous page"><svg width="14" height="14" style="transform:rotate(180deg)"><use href="#caret"/></svg></button>
+    <button class="icon" id="pg-next" ${to >= r.total ? 'disabled' : ''} aria-label="Next page">${icon('caret', 14)}</button>
+    <select id="pg-size" aria-label="Page size">${[20, 50, 100, 200].map((n) => `<option ${n === state.limit ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+  $('#pg-prev').addEventListener('click', () => { state.skip = Math.max(0, state.skip - state.limit); runFind(); });
+  $('#pg-next').addEventListener('click', () => { state.skip += state.limit; runFind(); });
+  $('#pg-size').addEventListener('change', (e) => { state.limit = +e.target.value; state.skip = 0; runFind(); });
+}
+
+/* Extended JSON helpers */
+const isOid = (v) => v && typeof v === 'object' && typeof v.$oid === 'string' && Object.keys(v).length === 1;
+const isDate = (v) => has(v, '$date') && Object.keys(v).length === 1 && /^(string|number)$/.test(typeof (has(v.$date, '$numberLong') ? v.$date.$numberLong : v.$date));
+const dateStr = (v) => { const d = typeof v.$date === 'object' ? new Date(Number(v.$date.$numberLong)) : new Date(v.$date); return isNaN(d) ? String(v.$date) : d.toISOString().replace('T', ' ').replace(/\.000Z$|Z$/, ''); };
+function cell(v) {
+  if (v === undefined) return '';
+  if (v === null) return '<span class="t-null">null</span>';
+  if (typeof v === 'string') return `<span class="t-str">${esc(v)}</span>`;
+  if (typeof v === 'number') return `<span class="t-num" title="${v}">${Number.isInteger(v) ? v : parseFloat(Math.abs(v) < 1 ? v.toPrecision(4) : v.toFixed(4))}</span>`;
+  if (typeof v === 'boolean') return `<span class="t-bool">${v}</span>`;
+  if (isOid(v)) return `<span class="t-id">${esc(v.$oid)}</span>`;
+  if (isDate(v)) return `<span class="t-date">${esc(dateStr(v))}</span>`;
+  if (Array.isArray(v)) return `<span class="t-obj">[ ${v.length} ]</span>`;
+  const special = Object.keys(v).find((k) => k.startsWith('$'));
+  if (special) return `<span class="t-num">${esc(JSON.stringify(v[special]))}</span>`;
+  return `<span class="t-obj">{ ${Object.keys(v).length} }</span>`;
+}
+function highlight(json) {
+  if (json.length > 1e6) return esc(json); // the pattern below runs out of stack on a string of several MB
+  return esc(json).replace(/(&quot;(?:\\(?:&quot;|.)|(?!&quot;)[^\\])*&quot;)(\s*:)?|\b(true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, (m, str, colon, bool) => {
+    if (str) return colon ? `<span class="j-k">${str}</span>${colon}` : `<span class="j-s">${str}</span>`;
+    if (bool) return `<span class="j-b">${m}</span>`;
+    if (m === 'null') return `<span class="j-x">${m}</span>`;
+    return `<span class="j-n">${m}</span>`;
+  });
+}
+
+// Draws documents as a table or as JSON into el. onPick(doc) runs on click.
+// With paths, only those fields are shown; onPick still gets the whole document.
+function drawDocs(el, docs, offset, onPick, selId, paths) {
+  const only = !!paths && paths.length > 0;
+  if (state.view === 'json') {
+    el.innerHTML = `<div class="jsonlist">${docs.map((d, i) => `<div class="doc" data-i="${i}"><pre class="json">${highlight(JSON.stringify(only ? onlyFields(d, paths) : d, null, 2))}</pre></div>`).join('')}</div>`;
+  } else {
+    const cols = only ? paths : [];
+    if (!only) for (const d of docs) for (const k of Object.keys(d)) if (!cols.includes(k) && cols.length < 100) cols.push(k);
+    el.innerHTML = `<table class="docs"><thead><tr><th class="idx">#</th>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+      <tbody>${docs.map((d, i) => `<tr data-i="${i}" class="${selId && JSON.stringify(d._id) === selId ? 'sel' : ''}"><td class="idx">${offset + i + 1}</td>${cols.map((c) => `<td>${cell(only ? valueAt(d, c) : has(d, c) ? d[c] : undefined)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  if (onPick) $$('[data-i]', el).forEach((row) => row.addEventListener('click', () => { if (getSelection().isCollapsed) onPick(docs[+row.dataset.i]); })); // not after selecting text
+}
+
+function renderResults() {
+  const r = state.result, el = $('#results'); if (!r || !el) return;
+  renderPager();
+  if (!r.documents.length) {
+    el.innerHTML = state.filter ? '<div class="empty"><b>No matches</b>Nothing in this collection fits that filter.</div>'
+      : '<div class="empty"><b>No documents yet</b>Use Insert or Import to add some.</div>';
+    return;
+  }
+  drawDocs(el, r.documents, r.skip, async (d) => { if (await mayLeave()) openDrawer(d); }, state.editing ? JSON.stringify(state.editing._id) : null, state.shown);
+}
+
+/* ---------- Pipeline builder: one card for each stage ---------- */
+const STAGES = {
+  $match: ['Keep the documents that match', '{  }'],
+  $group: ['Group documents and add things up', '{ _id: null, count: { $sum: 1 } }'],
+  $sort: ['Put documents in order: 1 up, -1 down', '{ _id: 1 }'],
+  $project: ['Choose which fields to keep', '{ _id: 1 }'],
+  $limit: ['Keep only the first documents', '10'],
+  $addFields: ['Add or change fields', '{ newField: 1 }'],
+  $unwind: ['Make one document for each item of an array', '{ path: "$items" }'],
+  $lookup: ['Join documents from another collection', '{\n  from: "other",\n  localField: "_id",\n  foreignField: "_id",\n  as: "joined"\n}'],
+  $count: ['Count the documents', '"count"'],
+  $sortByCount: ['Count each value, most common first', '"$_id"'],
+  $skip: ['Leave out the first documents', '10'],
+  $sample: ['Pick documents at random', '{ size: 10 }'],
+  $unset: ['Remove fields', '"field"'],
+  $replaceRoot: ['Replace each document with one of its parts', '{ newRoot: "$$ROOT" }'],
+  $bucket: ['Group documents into ranges', '{ groupBy: "$_id", boundaries: [0, 10, 100], default: "other" }'],
+  $facet: ['Run several pipelines side by side', '{ all: [{ $count: "n" }] }'],
+  $unionWith: ['Add the documents of another collection', '{ coll: "other" }'],
+  $out: ['Write the result to a collection, replacing it', '"new_collection"'],
+  $merge: ['Write the result into a collection', '{ into: "new_collection" }'],
+};
+const OPERATORS = ('$eq $ne $gt $gte $lt $lte $in $nin $and $or $nor $not $exists $type $regex $options $all $elemMatch $size $expr '
+  + '$sum $avg $min $max $first $last $push $addToSet $count $add $subtract $multiply $divide $mod $abs $round $floor $ceil '
+  + '$cond $ifNull $switch $concat $toUpper $toLower $substrCP $split $trim $toString $toInt $toDouble $toDate $toObjectId '
+  + '$year $month $dayOfMonth $dayOfWeek $hour $dateToString $dateTrunc $dateDiff $arrayElemAt $filter $map $reduce $slice $concatArrays $mergeObjects').split(' ');
+// Stages after which documents still have the fields they had before.
+const KEEPS_FIELDS = new Set(['$match', '$sort', '$limit', '$skip', '$sample', '$addFields', '$set', '$unset', '$unwind', '$lookup', '$graphLookup', '$geoNear', '$setWindowFields', '$fill', '$redact']);
+const newStage = (op = '$match') => ({ op, body: STAGES[op][1], on: true, out: null });
+
+// Cuts text at its top-level commas. Returns null if brackets or quotes don't match up.
+function splitTop(text) {
+  const parts = [], close = [];
+  let from = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'") {
+      for (i++; i < text.length && text[i] !== ch; i++) if (text[i] === '\\') i++;
+      if (i >= text.length) return null;
+    } else if ('{[('.includes(ch)) close.push({ '{': '}', '[': ']', '(': ')' }[ch]);
+    else if ('}])'.includes(ch)) { if (close.pop() !== ch) return null; }
+    else if (ch === ',' && !close.length) { parts.push(text.slice(from, i)); from = i + 1; }
+  }
+  if (close.length) return null;
+  parts.push(text.slice(from));
+  if (!parts[parts.length - 1].trim()) parts.pop(); // after a trailing comma
+  return parts;
+}
+// Replaces the spaces that lines start with by fn(spaces), except inside strings.
+const reindent = (text, fn) => text.replace(/"[^"\\]*(?:\\[^][^"\\]*)*"|'[^'\\]*(?:\\[^][^'\\]*)*'|\n([^\S\n]*)(?=\S)/g, (m, spaces) => (spaces === undefined ? m : `\n${fn(spaces)}`));
+// The text of a pipeline as stages, each keeping its text as it was typed. Null if that can't be done.
+function textToStages(text) {
+  text = text.trim();
+  const items = splitTop(text.startsWith('[') && text.endsWith(']') ? text.slice(1, -1) : text);
+  if (!items) return null;
+  const stages = [];
+  for (const item of items) {
+    const m = /^\{\s*(["']?)(\$\w+)\1\s*:([\s\S]*)\}$/.exec(item.trim());
+    const value = m && splitTop(m[3]);
+    if (!value || value.length !== 1) return null;
+    let indent = Infinity;
+    const body = value[0].trim();
+    reindent(body, (spaces) => { indent = Math.min(indent, spaces.length); return spaces; });
+    stages.push({ op: m[2], body: reindent(body, (spaces) => spaces.slice(indent)), on: true, out: null });
+  }
+  return stages;
+}
+const stagesToText = (stages) => {
+  const on = stages.filter((s) => s.on);
+  return on.length ? `[\n${on.map((s) => `  { "${s.op}": ${reindent(s.body.trim(), (spaces) => `  ${spaces}`)} }`).join(',\n')}\n]` : '[]';
+};
+
+function renderCards() {
+  const el = $('#a-cards'); if (!el) return;
+  const stages = state.stages;
+  el.innerHTML = stages.map((s, i) => `<section class="card ${s.on ? '' : 'off'}" data-i="${i}" aria-label="Stage ${i + 1}">
+      <header><span class="grip" draggable="true" title="Drag to move" aria-hidden="true">⠿</span><span class="num">${i + 1}</span>
+        <select data-do="op" aria-label="Operator">${[...new Set([...Object.keys(STAGES), s.op])].map((op) => `<option ${op === s.op ? 'selected' : ''}>${esc(op)}</option>`).join('')}</select>
+        <span class="about">${esc(STAGES[s.op] ? STAGES[s.op][0] : '')}</span><span class="n"></span>
+        <label class="check" title="Leave this stage out without deleting it"><input type="checkbox" data-do="on" ${s.on ? 'checked' : ''}> On</label>
+        <button class="tool up" data-do="up" title="Move up" aria-label="Move up" ${i ? '' : 'disabled'}>${icon('caret', 14)}</button>
+        <button class="tool down" data-do="down" title="Move down" aria-label="Move down" ${i < stages.length - 1 ? '' : 'disabled'}>${icon('caret', 14)}</button>
+        <button class="tool" data-do="add" title="Add a stage below" aria-label="Add a stage below">${icon('plus', 14)}</button>
+        <button class="tool" data-do="remove" title="Delete stage" aria-label="Delete stage">${icon('x', 14)}</button></header>
+      <div class="cols"><div class="edit"><textarea class="pipeline" spellcheck="false" autocomplete="off" aria-label="${esc(s.op)} stage">${esc(s.body)}</textarea>${SUGGESTIONS}</div>
+        <div class="out"></div></div></section>`).join('')
+    + `<button class="btn" id="a-add">${icon('plus', 14)} Add stage</button>`;
+  $$('textarea', el).forEach(fitText);
+  drawCardPreviews();
+}
+function fitText(ta) { ta.rows = Math.min(18, Math.max(4, ta.value.split('\n').length)); }
+
+function drawCardPreviews() {
+  $$('#a-cards .card').forEach((card, i) => {
+    const s = state.stages[i], out = $('.out', card), r = s && s.out;
+    if (!s) return;
+    $('.n', card).textContent = s.on && r && r.count !== undefined ? `${fmtInt(r.count)}${r.countMore ? '+' : ''} document${r.count === 1 ? '' : 's'}` : '';
+    if (r && r.documents && r.documents.length) return drawDocs(out, r.documents, 0, null);
+    out.innerHTML = !r ? `<p class="note">${state.autoPreview ? 'Loading a preview…' : 'Press Refresh to see what comes out of this stage.'}</p>`
+      : r.error ? `<p class="note bad">${esc(r.error)}</p>`
+      : r.writes ? '<p class="note">This stage writes data, so the preview stops here. Press Run to write.</p>'
+      : r.notRun ? '<p class="note">Not run, because of an earlier stage.</p>'
+      : '<p class="note">Nothing comes out of this stage.</p>';
+  });
+}
+
+// After any change to the stages.
+function stagesChanged(redraw, delay = 0) {
+  state.pipeline = stagesToText(state.stages);
+  aggSeq++; state.aggResult = null; // a result of the pipeline as it was
+  if ($('#a-out')) { $('#a-out').innerHTML = ''; $('#a-meta').textContent = ''; }
+  if (redraw) renderCards();
+  clearTimeout(previewTimer);
+  if (state.autoPreview) previewTimer = setTimeout(refreshCards, delay);
+}
+let previewTimer;
+// One preview at a time: changes made while one is running lead to one more after it.
+async function refreshCards() {
+  const job = state.previewJob, stages = state.stages;
+  if (!$('#a-cards') || !stages) return;
+  if (job.busy) { job.again = true; return; }
+  const on = stages.filter((s) => s.on);
+  if (!on.length) return;
+  job.busy = true;
+  $$('#a-cards .card .out').forEach((o) => o.classList.add('loading'));
+  try {
+    const r = await api('preview', { db: state.db, coll: state.coll, stages: on.map((s) => `{ "${s.op}": ${s.body} }`) });
+    on.forEach((s, i) => { s.out = r.stages[i] || { notRun: true }; });
+  } catch (err) {
+    on.forEach((s, i) => { s.out = i ? { notRun: true } : { error: err.message }; });
+  }
+  job.busy = false;
+  if (state.previewJob !== job) return; // another collection by now
+  if (job.again) { job.again = false; refreshCards(); return; }
+  $$('#a-cards .card .out').forEach((o) => o.classList.remove('loading'));
+  drawCardPreviews();
+}
+
+/* Suggestions: fields that reach the stage, and operators */
+function loadFields() {
+  if (state.fields) return state.fieldsJob;
+  const fields = state.fields = [], { db, coll } = state;
+  return state.fieldsJob = (async () => {
+    if (isView()) return; // sampling a view can mean running all of it
+    try {
+      const r = await api('schema', { db, coll, sample: 200 });
+      fields.push(...new Set(r.fields.map((f) => f.path.replace(/\[\]/g, ''))));
+    } catch (_) { /* no suggestions then */ }
+  })();
+}
+// The collection's fields: those in a sample, and those on screen.
+const docFields = () => [...new Set([...(state.fields || []), ...pathsIn(state.result ? state.result.documents : [])])];
+function pathsIn(docs) {
+  const paths = new Set();
+  const walk = (v, prefix, depth) => {
+    if (Array.isArray(v)) { v.slice(0, 5).forEach((x) => walk(x, prefix, depth)); return; }
+    if (!v || typeof v !== 'object' || depth > 5) return;
+    for (const k of Object.keys(v)) { if (k.startsWith('$')) return; paths.add(prefix + k); walk(v[k], `${prefix}${k}.`, depth + 1); }
+  };
+  docs.forEach((d) => walk(d, '', 0));
+  return [...paths];
+}
+function fieldsFor(i) {
+  const before = state.stages.slice(0, i).filter((s) => s.on), last = before[before.length - 1];
+  const seen = last && last.out && last.out.documents ? pathsIn(last.out.documents) : [];
+  return [...new Set([...seen, ...(before.every((s) => KEEPS_FIELDS.has(s.op)) ? docFields() : [])])];
+}
+// What to offer for the word before the cursor: {word, items}, or null.
+function suggest(el, fields) {
+  if (el.selectionStart !== el.selectionEnd) return null;
+  const before = el.value.slice(0, el.selectionStart);
+  const word = (/[A-Za-z_$][\w$.]*$/.exec(before) || [''])[0];
+  if (!word) return null;
+  const lead = before.slice(0, -word.length), quoted = /["']$/.test(lead);
+  let all;
+  if (quoted && word.startsWith('$')) all = fields.map((f) => `$${f}`);
+  else if (word.startsWith('$')) all = OPERATORS;
+  else if (/(^|[{,[])\s*["']?$/.test(lead) || /localField["']?\s*:\s*["']$/.test(lead)) all = fields;
+  else return null;
+  if (all.includes(word)) return null;
+  const w = word.toLowerCase(), at = (x) => x.toLowerCase().indexOf(w);
+  const items = [...all.filter((x) => at(x) === 0), ...all.filter((x) => at(x) > 0)].slice(0, 8);
+  return items.length ? { word, items, quoted, lead } : null;
+}
+const SUGGESTIONS = '<div class="sugg" role="listbox" aria-label="Suggestions" hidden></div>';
+// Suggestions for the text fields in root that are followed by SUGGESTIONS.
+// fieldsOf(el) gives the field names to offer; onEdit(el) runs after one is accepted.
+function bindSuggestions(root, fieldsOf, onEdit = () => {}) {
+  const boxOf = (el) => (el.nextElementSibling && el.nextElementSibling.matches('.sugg') ? el.nextElementSibling : null);
+  let shown = null; // what the open list offers: working it out again can give another list
+  const accept = (el, n) => {
+    const s = shown, end = el.selectionStart;
+    boxOf(el).hidden = true;
+    if (!s || el.selectionEnd !== end || el.value.slice(0, end) !== s.lead + s.word) return; // the cursor was moved
+    const rest = el.value.slice(end), item = s.items[n];
+    // A key gets its colon too, and quotes if it needs them.
+    let text = s.quoted ? item : (/^[A-Za-z_$][\w$.]*$/.test(item) ? item : JSON.stringify(item)) + (/^\s*:/.test(rest) ? '' : ': ');
+    const bare = el.matches('input') && !s.lead.trim() && !rest.trim(); // a filter that starts without its brackets
+    if (bare) text = `{ ${text} }`;
+    el.setRangeText(text, end - s.word.length, end, 'end');
+    if (bare) el.setSelectionRange(el.value.length - 2, el.value.length - 2);
+    onEdit(el);
+  };
+  root.addEventListener('input', (e) => {
+    const box = boxOf(e.target); if (!box) return;
+    const s = shown = suggest(e.target, fieldsOf(e.target));
+    box.hidden = !s;
+    if (s) { box.innerHTML = s.items.map((x, n) => `<div role="option" data-n="${n}" aria-selected="${n === 0}">${esc(x)}</div>`).join(''); box.scrollTop = 0; }
+  });
+  root.addEventListener('focusout', (e) => { const box = boxOf(e.target); if (box) box.hidden = true; });
+  root.addEventListener('mousedown', (e) => { // not click: the text field would lose focus first
+    const o = e.target.closest('.sugg [data-n]'); if (!o) return;
+    e.preventDefault(); accept(o.parentElement.previousElementSibling, +o.dataset.n);
+  });
+  root.addEventListener('keydown', (e) => {
+    const box = boxOf(e.target); if (!box || box.hidden || e.isComposing || e.metaKey || e.ctrlKey) return;
+    const items = $$('[data-n]', box), n = items.findIndex((x) => x.getAttribute('aria-selected') === 'true');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const to = (n + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+      items.forEach((x, k) => x.setAttribute('aria-selected', k === to)); items[to].scrollIntoView({ block: 'nearest' });
+    } else if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey) accept(e.target, n);
+    else if (e.key === 'Escape') { box.hidden = true; e.stopPropagation(); }
+    else { if (/^(Arrow|Home|End|Page)/.test(e.key)) box.hidden = true; return; }
+    e.preventDefault();
+  });
+}
+function editStage(ta) {
+  state.stages[+ta.closest('.card').dataset.i].body = ta.value;
+  fitText(ta);
+  stagesChanged(false, 500);
+}
+
+function moveStage(from, to) {
+  const [s] = state.stages.splice(from, 1);
+  state.stages.splice(to, 0, s);
+  stagesChanged(true);
+}
+function focusCard(i, sel) { const el = $(`#a-cards .card[data-i="${i}"] ${sel}`); if (el && !el.disabled) el.focus(); else if (el) $('select', el.closest('.card')).focus(); }
+function bindCards() {
+  const el = $('#a-cards');
+  const at = (e) => { const c = e.target.closest('.card'); return c ? +c.dataset.i : -1; };
+  el.addEventListener('click', (e) => {
+    const stages = state.stages, i = at(e), hit = e.target.closest('[data-do]'), what = hit && hit.dataset.do;
+    if (e.target.closest('#a-add')) { stages.push(newStage()); stagesChanged(true); focusCard(stages.length - 1, 'select'); }
+    else if (what === 'up') { moveStage(i, i - 1); focusCard(i - 1, '.up'); }
+    else if (what === 'down') { moveStage(i, i + 1); focusCard(i + 1, '.down'); }
+    else if (what === 'add') { stages.splice(i + 1, 0, newStage()); stagesChanged(true); focusCard(i + 1, 'select'); }
+    else if (what === 'remove') { stages.splice(i, 1); stagesChanged(true); if (stages.length) focusCard(Math.min(i, stages.length - 1), 'select'); else $('#a-add').focus(); }
+  });
+  el.addEventListener('change', (e) => {
+    const i = at(e), s = state.stages[i], what = e.target.dataset.do;
+    if (what === 'on') { s.on = e.target.checked; stagesChanged(true); focusCard(i, '[data-do=on]'); }
+    if (what === 'op') {
+      // Text the person has not touched makes way for the new operator's example.
+      if (!s.body.trim() || (STAGES[s.op] && s.body === STAGES[s.op][1])) s.body = STAGES[e.target.value] ? STAGES[e.target.value][1] : s.body;
+      s.op = e.target.value; s.out = null;
+      stagesChanged(true); focusCard(i, 'select');
+    }
+  });
+  el.addEventListener('input', (e) => { if (e.target.matches('textarea')) editStage(e.target); });
+  bindSuggestions(el, (ta) => fieldsFor(+ta.closest('.card').dataset.i), editStage);
+  el.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); runAgg(true); }
+  });
+  let from = -1;
+  const clear = () => $$('.card', el).forEach((c) => c.classList.remove('before', 'after'));
+  const after = (e, card) => { const r = card.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
+  el.addEventListener('dragstart', (e) => {
+    if (!e.target.closest || !e.target.closest('.grip')) return;
+    from = at(e); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', '');
+    e.dataTransfer.setDragImage(e.target.closest('.card'), 12, 12);
+  });
+  el.addEventListener('dragover', (e) => {
+    if (from < 0) return;
+    e.preventDefault(); clear();
+    const card = e.target.closest('.card'); if (card) card.classList.add(after(e, card) ? 'after' : 'before');
+  });
+  el.addEventListener('drop', (e) => {
+    if (from < 0) return;
+    e.preventDefault(); clear();
+    const card = e.target.closest('.card'); if (!card) return;
+    let to = +card.dataset.i + (after(e, card) ? 1 : 0);
+    if (to > from) to--;
+    const start = from; from = -1;
+    if (to !== start) moveStage(start, to);
+  });
+  el.addEventListener('dragend', () => { from = -1; clear(); });
+}
+
+/* ---------- Aggregate tab ---------- */
+const pipelineText = () => { if ($('#a-pipe')) state.pipeline = $('#a-pipe').value; return state.pipeline; };
+function setAggMode(mode) {
+  if (mode === state.aggMode) return;
+  pipelineText();
+  if (mode === 'cards') {
+    // Stages that are switched off aren't in the text, so keep the cards if the text is still theirs.
+    if (!state.stages || stagesToText(state.stages) !== state.pipeline) {
+      const stages = textToStages(state.pipeline), off = (state.stages || []).filter((s) => !s.on).length;
+      if (stages && off) toast(`The text was changed, so ${off === 1 ? 'the stage that was switched off is' : `the ${off} stages that were switched off are`} gone.`, true);
+      if (!stages) { toast("This text can't be split into stages. Check its brackets and quotes.", true); return; }
+      state.stages = stages;
+    }
+  }
+  state.aggMode = mode; kept.setItem('oneleaf.agg', mode);
+  aggSeq++; state.aggResult = null;
+  renderAggTab();
+}
+function renderAggTab() {
+  const body = $('#tab-body');
+  if (!state.stages && state.aggMode === 'cards') state.stages = state.pipeline ? textToStages(state.pipeline) : [newStage()];
+  const cards = state.aggMode === 'cards' && !!state.stages;
+  if (cards) state.pipeline = stagesToText(state.stages);
+  const sample = '[\n  { "$match": {} },\n  { "$group": { "_id": null, "count": { "$sum": 1 } } }\n]';
+  body.innerHTML = `
+    <div class="query agg">
+      ${cards ? '' : `<textarea class="pipeline" id="a-pipe" spellcheck="false" aria-label="Pipeline">${esc(state.pipeline || sample)}</textarea>`}
+      <div class="agg-bar">
+        <button class="btn primary" id="a-run">Run <span class="kbd" style="border-color:rgba(255,255,255,.4);color:inherit;opacity:.8">⌘↵</span></button>
+        ${cards ? '' : '<button class="btn" id="a-preview" title="Show what comes out of each stage. Nothing is written.">Preview stages</button>'}
+        <button class="btn sm ghost" id="a-history">${icon('clock', 14)} History</button>
+        <button class="btn sm ghost" id="a-explain">Explain</button>
+        <span class="spacer"></span>
+        <span class="muted" id="a-meta"></span>
+        <select id="a-limit" class="pager" style="height:26px;border-radius:6px;border:1px solid var(--line-strong);background:var(--panel)" aria-label="Result limit">${[50, 200, 1000].map((n) => `<option value="${n}" ${n === state.aggLimit ? 'selected' : ''}>First ${n}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Edit as"><button data-m="cards" class="${cards ? 'on' : ''}">Stages</button><button data-m="text" class="${cards ? '' : 'on'}">Text</button></div>
+      <div class="seg" role="group" aria-label="Show results as"><button data-v="table" class="${state.view === 'table' ? 'on' : ''}">Table</button><button data-v="json" class="${state.view === 'json' ? 'on' : ''}">JSON</button></div>
+      ${cards ? `<label class="check" title="Preview after every change. Switch it off if the collection is large."><input type="checkbox" id="a-auto" ${state.autoPreview ? 'checked' : ''}> Auto preview</label>
+      <button class="btn sm ghost" id="a-refresh">${icon('refresh', 14)} Refresh</button>` : ''}
+    </div>
+    ${cards ? '<div class="results build"><div id="a-cards"></div><div id="a-out"></div></div>'
+    : '<div class="results" id="a-results"><div class="empty">Write a pipeline and press Run. Stages are JSON, and shortcuts like ObjectId("…") work.</div></div>'}`;
+  const ta = $('#a-pipe');
+  if (cards) {
+    bindCards(); renderCards(); loadFields();
+    if (state.autoPreview) refreshCards();
+    $('#a-refresh').addEventListener('click', refreshCards);
+    $('#a-auto').addEventListener('change', (e) => {
+      state.autoPreview = e.target.checked; kept.setItem('oneleaf.autopreview', state.autoPreview ? 'on' : 'off');
+      if (state.autoPreview) refreshCards(); else { clearTimeout(previewTimer); drawCardPreviews(); }
+    });
+  } else {
+    ta.addEventListener('input', pipelineText);
+    $('#a-preview').addEventListener('click', previewAgg);
+  }
+  $$('[data-m]', body).forEach((b) => b.addEventListener('click', () => { if (cards !== (b.dataset.m === 'cards')) { if (!cards) state.aggMode = 'text'; setAggMode(b.dataset.m); } }));
+  if (ta) ta.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); runAgg(true); }
+    if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('  ', s, ta.selectionEnd, 'end'); }
+  });
+  $('#a-run').addEventListener('click', () => runAgg(true));
+  $('#a-history').addEventListener('click', (e) => showHistory(e.currentTarget, 'agg'));
+  $('#a-explain').addEventListener('click', () => showExplain({ pipeline: pipelineText() }));
+  $('#a-limit').addEventListener('change', (e) => { state.aggLimit = +e.target.value; });
+  $$('[data-v]', body).forEach((b) => b.addEventListener('click', () => {
+    state.view = b.dataset.v; kept.setItem('oneleaf.view', state.view);
+    $$('[data-v]', body).forEach((x) => x.classList.toggle('on', x === b));
+    if (cards) drawCardPreviews();
+    drawAgg();
+  }));
+  if (state.aggResult) drawAgg();
+}
+async function runAgg(remember, writes) {
+  const el = $('#a-results') || $('#a-out'); if (!el) return;
+  pipelineText();
+  if (state.pipeline === '[]') { toast('Add a stage or switch one on first.', true); return; }
+  const { db, coll, pipeline } = state;
+  // Usually the text shows it. If not, e.g. with "\u0024out", the server refuses and this runs again to ask.
+  writes = writes || /\$(out|merge)\b/.test(pipeline);
+  if (writes) {
+    const ok = await modal({ title: 'This pipeline writes data', confirm: 'Run it', danger: true, text: 'It has an $out or $merge stage, which can replace or change a collection. Run it anyway?' });
+    if (!ok || !isOpen(db, coll, 'agg')) return; // another collection can open while the question is on screen
+  }
+  el.classList.add('loading');
+  state.aggResult = null;
+  const seq = ++aggSeq;
+  try {
+    const result = await api('aggregate', { db, coll, pipeline, limit: state.aggLimit, allowWrites: writes });
+    if (seq !== aggSeq) return;
+    state.aggResult = result;
+    if (remember) addHistory('agg', { pipeline });
+    drawAgg();
+    if (el.id === 'a-out') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  } catch (err) {
+    if (seq !== aggSeq) return;
+    if (!writes && /writes data/.test(err.message)) return void runAgg(remember, true);
+    state.aggResult = { failed: "That pipeline didn't run", error: err.message };
+    drawAgg();
+  } finally {
+    if (seq === aggSeq) el.classList.remove('loading');
+    if (writes) { // documents and collections may have changed, even if it failed
+      findSeq++; state.result = null; docsChanged(db, coll); runFind();
+      refreshDatabases(); Object.keys(state.colls).forEach((d) => loadColls(d, true));
+    }
+  }
+}
+async function previewAgg() {
+  const el = $('#a-results'); if (!el) return;
+  state.pipeline = $('#a-pipe').value;
+  el.classList.add('loading');
+  state.aggResult = null;
+  const seq = ++aggSeq;
+  try {
+    const result = await api('preview', { db: state.db, coll: state.coll, pipeline: state.pipeline });
+    if (seq !== aggSeq) return;
+    state.aggResult = result;
+    drawAgg();
+  } catch (err) {
+    if (seq !== aggSeq) return;
+    state.aggResult = { failed: "That pipeline couldn't be previewed", error: err.message };
+    drawAgg();
+  } finally { if (seq === aggSeq) el.classList.remove('loading'); }
+}
+function drawPreview(el, r) {
+  const total = r.stages.length + (r.notRun || 0);
+  $('#a-meta').textContent = `${fmtInt(total)} stage${total === 1 ? '' : 's'}`;
+  const count = (s) => (s.count === undefined ? '' : `${fmtInt(s.count)}${s.countMore ? '+' : ''} document${s.count === 1 ? '' : 's'}${s.count > s.documents.length ? `, first ${s.documents.length} shown` : ''}`);
+  const note = (s) => (s.error ? `<p class="note bad">This stage failed: ${esc(s.error)}</p>`
+    : s.writes ? '<p class="note">This stage writes data, so the preview stops here. Press Run to write.</p>'
+    : s.documents.length ? '' : '<p class="note">Nothing comes out of this stage.</p>');
+  el.innerHTML = r.stages.map((s, i) => `<section class="stage"><header><span class="muted">${i + 1}</span><b>${esc(s.stage)}</b>
+      <code title="${esc(JSON.stringify(s.definition[s.stage], null, 2))}">${esc(JSON.stringify(s.definition[s.stage]))}</code><span class="muted">${count(s)}</span></header>
+      ${note(s) || '<div class="out"></div>'}</section>`).join('')
+    + (r.notRun ? `<p class="muted" style="padding:12px 18px;margin:0">${fmtInt(r.notRun)} later stage${r.notRun === 1 ? " wasn't" : "s weren't"} run.</p>` : '');
+  $$('.stage', el).forEach((sec, i) => { const out = $('.out', sec); if (out) drawDocs(out, r.stages[i].documents, 0, null); });
+}
+function drawAgg() {
+  const r = state.aggResult; let el = $('#a-results') || $('#a-out'); if (!r || !el) return;
+  if (r.failed) { el.innerHTML = `<div class="empty"><b>${r.failed}</b>${esc(r.error)}</div>`; $('#a-meta').textContent = ''; return; }
+  if (el.id === 'a-out') {
+    el.innerHTML = '<section class="final"><h3>Results</h3><div class="out"></div></section>';
+    el = $('.out', el);
+  }
+  if (r.stages) { drawPreview(el, r); return; }
+  $('#a-meta').textContent = `${fmtInt(r.count)}${r.truncated ? '+' : ''} results · ${r.ms} ms`;
+  if (!r.documents.length) { el.innerHTML = '<div class="empty"><b>No results</b>The pipeline ran and returned nothing.</div>'; return; }
+  drawDocs(el, r.documents, 0, null);
+}
+
+/* ---------- Schema tab ---------- */
+function renderSchemaTab() {
+  $('#tab-body').innerHTML = `
+    <form class="query" id="s-form">
+      <label class="qlabel"><em>Filter</em><input class="input" id="s-filter" spellcheck="false" placeholder='{ "status": "active" }' value="${esc(state.schemaFilter)}"></label>
+      <label class="qlabel"><em>Sample</em><select class="input" id="s-sample">${[100, 1000, 10000].map((n) => `<option value="${n}" ${n === state.schemaSample ? 'selected' : ''}>${fmtInt(n)} documents</option>`).join('')}</select></label>
+      <button class="btn primary" type="submit">Analyze</button>
+    </form>
+    <div class="results" id="s-results"><div class="empty">Reading a sample of documents…</div></div>`;
+  $('#s-form').addEventListener('submit', (e) => { e.preventDefault(); runSchema(); });
+  if (state.schema) drawSchema(); else runSchema();
+}
+async function runSchema() {
+  const el = $('#s-results');
+  state.schemaFilter = $('#s-filter').value.trim(); state.schemaSample = +$('#s-sample').value;
+  el.classList.add('loading');
+  state.schema = null;
+  const seq = ++schemaSeq;
+  try {
+    const schema = await api('schema', { db: state.db, coll: state.coll, filter: state.schemaFilter, sample: state.schemaSample });
+    if (seq !== schemaSeq) return;
+    state.schema = schema;
+    drawSchema();
+  } catch (err) {
+    if (seq !== schemaSeq) return;
+    state.schema = null;
+    el.innerHTML = `<div class="empty"><b>Couldn't read the schema</b>${esc(err.message)}</div>`;
+  } finally { if (seq === schemaSeq) el.classList.remove('loading'); }
+}
+function drawSchema() {
+  const s = state.schema, el = $('#s-results'); if (!s || !el) return;
+  if (!s.sampled) { el.innerHTML = `<div class="empty"><b>${state.schemaFilter ? 'No matches' : 'No documents yet'}</b>There is nothing to analyze.</div>`; return; }
+  const range = (r) => (JSON.stringify(r.min) === JSON.stringify(r.max) ? '' : `<div class="faint">${cell(r.min)} to ${cell(r.max)}</div>`);
+  const values = (f) => {
+    if (!f.values) return '';
+    const repeats = f.values[0].count > 1;
+    const shown = f.values.slice(0, repeats ? 5 : 3).map((v) => `<span class="val">${cell(v.value)}${repeats ? ` <span class="faint">×${fmtInt(v.count)}</span>` : ''}</span>`).join('');
+    return `<div>${shown}</div><div class="faint">${fmtInt(f.distinct)}${f.distinctMore ? '+' : ''} different value${f.distinct === 1 ? '' : 's'}</div>`;
+  };
+  el.innerHTML = `<div class="stats">
+    <p class="muted" style="margin:0">Based on ${fmtInt(s.sampled)} document${s.sampled === 1 ? '' : 's'}${state.schemaFilter ? ' that match the filter' : ''}. Fields that are rare can be missing from a sample.${s.truncated ? ` Only the first ${fmtInt(s.fields.length)} fields are shown.` : ''}</p>
+    <table class="plain schema"><thead><tr><th style="width:26%">Field</th><th style="width:22%">Types</th><th style="width:14%">In documents</th><th>Values</th></tr></thead><tbody>
+    ${s.fields.map((f) => `<tr><td class="mono">${esc(f.path)}</td>
+      <td>${f.types.map((t) => `<span class="type">${esc(t.type)}${f.types.length > 1 ? ` <span class="faint">${t.percent}%</span>` : ''}</span>`).join('')}</td>
+      <td>${f.percent}%<span class="bar-line"><i style="width:${f.percent}%"></i></span></td>
+      <td>${values(f)}${f.numbers ? range(f.numbers) : ''}${f.dates ? range(f.dates) : ''}${f.length ? `<div class="faint">${f.length.min === f.length.max ? fmtInt(f.length.min) : `${fmtInt(f.length.min)} to ${fmtInt(f.length.max)}`} item${f.length.max === 1 && f.length.min === 1 ? '' : 's'}</div>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+/* ---------- Drawer editor ---------- */
+let saving = null; // the save in progress; a second one is ignored meanwhile, and closing the editor detaches it
+function setSaving(job) { saving = job; const b = $('#d-save'); if (b) b.disabled = !!job; }
+let savedText = ''; // the editor's text when it was opened or last saved; null for a new duplicate, which is unsaved as it is
+function isDirty() { const d = $('#drawer'); return !!d && d.classList.contains('open') && $('#d-text').value !== savedText; }
+// Resolves to true when the editor has no unsaved changes, or the person agrees to lose them.
+async function mayLeave() {
+  if (!isDirty()) return true;
+  return !!(await modal({ title: 'Discard your changes?', danger: true, confirm: 'Discard', text: "The document in the editor has changes that aren't saved." }));
+}
+window.addEventListener('beforeunload', (e) => { if (isDirty()) e.preventDefault(); });
+// "like" is the _id a duplicate was copied from: its insert takes the number types from there.
+// "original" is the document's JSON as it was opened. A save sends it, so that newer changes aren't overwritten.
+function setEditing(doc, like, original) {
+  state.editing = doc; state.like = like; state.original = original;
+  $('#d-title').textContent = doc ? 'Edit document' : 'Insert document';
+  $('#d-id').textContent = doc ? (isOid(doc._id) ? doc._id.$oid : JSON.stringify(doc._id)) : '';
+  $('#d-delete').hidden = !doc;
+  $('#d-dup').hidden = !doc;
+}
+function openDrawer(doc, template, like) {
+  setSaving(null);
+  setEditing(doc, like, doc ? JSON.stringify(doc) : undefined);
+  $('#d-text').value = doc ? JSON.stringify(doc, null, 2) : template || '{\n  \n}';
+  savedText = template ? null : $('#d-text').value;
+  $('#d-error').textContent = '';
+  $('#drawer').classList.add('open');
+  const ta = $('#d-text'); ta.focus(); if (!doc && !template) ta.setSelectionRange(4, 4); else ta.setSelectionRange(0, 0); ta.scrollTop = 0;
+  if (state.view === 'table' && state.tab === 'docs') renderResults();
+}
+function closeDrawer() {
+  setSaving(null);
+  state.editing = null; state.like = undefined;
+  const d = $('#drawer');
+  if (d) { d.classList.remove('open'); if (d.contains(document.activeElement)) document.activeElement.blur(); }
+  $$('tr.sel').forEach((r) => r.classList.remove('sel'));
+}
+async function saveDoc() {
+  if (!$('#drawer').classList.contains('open')) return; // the closed editor still takes keys
+  if (saving) return; // e.g. Ctrl+S twice: a new document would be inserted twice
+  const job = {}; setSaving(job);
+  const { db, coll } = state, id = state.editing && state.editing._id;
+  const text = $('#d-text').value; $('#d-error').textContent = '';
+  try {
+    if (state.editing) {
+      const replace = (expected) => api('replace', { db, coll, id, doc: text, expected });
+      try { await replace(state.original); } catch (err) {
+        if (!err.changed || saving !== job) throw err;
+        runFind(); // opening the document again then shows the newer version
+        if (!(await modal({ title: 'This document changed since you opened it', danger: true, confirm: 'Save anyway', text: 'Saving now replaces the newer version with your text. Cancel keeps your text in the editor, so you can copy it and open the document again.' }))) throw err;
+        await replace();
+      }
+      if (saving === job) state.original = undefined; // until it is read back
+      toast('Saved');
+      const r = await api('get', { db, coll, id });
+      if (r.document && saving === job) {
+        state.editing = r.document; state.original = JSON.stringify(r.document);
+        if ($('#d-text').value === text) $('#d-text').value = savedText = JSON.stringify(r.document, null, 2);
+        else savedText = text; // typed in meanwhile: keep that, as unsaved
+      }
+    } else {
+      const { insertedId } = await api('insert', { db, coll, doc: text, like: state.like });
+      toast('Inserted');
+      if (saving === job) {
+        if ($('#d-text').value === text) closeDrawer();
+        else { setEditing({ _id: insertedId }); savedText = text; } // typed in meanwhile: the next save changes the new document
+      }
+    }
+    docsChanged(db, coll);
+    if (state.tab === 'docs') runFind();
+  } catch (err) { if (saving === job) $('#d-error').textContent = err.message; else toast(err.message, true); }
+  finally { if (saving === job) setSaving(null); }
+}
+async function confirmDelete() {
+  const doc = state.editing; if (!doc) return;
+  const { db, coll } = state; // another collection can open while the question is on screen
+  const ok = await modal({ title: 'Delete this document?', danger: true, confirm: 'Delete', text: `It will be removed from <b>${esc(coll)}</b> for good. This can't be undone.` });
+  if (!ok) return;
+  try {
+    await api('remove', { db, coll, id: doc._id });
+    const now = state.editing; // another document may have been opened meanwhile
+    if (now && state.db === db && state.coll === coll && JSON.stringify(now._id) === JSON.stringify(doc._id)) closeDrawer();
+    docsChanged(db, coll);
+    toast('Deleted'); runFind();
+  } catch (err) { toast(err.message, true); }
+}
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && /^s$/i.test(e.key) && $('.drawer.open') && !$('.scrim')) { e.preventDefault(); saveDoc(); }
+  if (e.key === 'Escape' && !$('.scrim')) { if (openPop) closePop(); else mayLeave().then((ok) => ok && closeDrawer()); }
+  if (e.key === '/' && !$('.scrim') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && $('#q-filter')) { e.preventDefault(); $('#q-filter').focus(); }
+});
+
+/* ---------- Indexes tab ---------- */
+const isView = () => (state.colls[state.db] || []).some((c) => c.name === state.coll && c.type === 'view');
+async function renderIndexes() {
+  const body = $('#tab-body'), { db, coll } = state;
+  body.innerHTML = '<div class="stats"><p class="muted">Loading…</p></div>';
+  try {
+    if (isView()) {
+      body.innerHTML = '<div class="empty"><b>This is a view</b>Views use the indexes of the collection they read from.</div>';
+      return;
+    }
+    const { indexes } = await api('indexes', { db, coll });
+    if (!body.isConnected) return; // switched away meanwhile
+    const opts = (i) => [i.unique && '<span class="tag">unique</span>', i.sparse && '<span class="tag">sparse</span>',
+      i.expireAfterSeconds !== undefined && `<span class="tag">TTL ${fmtInt(i.expireAfterSeconds)}s</span>`,
+      i.partialFilterExpression && '<span class="tag">partial</span>'].filter(Boolean).join(' ');
+    body.innerHTML = `<div class="stats">
+      <table class="plain"><thead><tr><th>Name</th><th>Keys</th><th>Options</th><th></th></tr></thead><tbody>
+        ${indexes.map((i) => `<tr><td class="mono">${esc(i.name)}</td><td class="mono">${highlight(JSON.stringify(i.key))}</td><td>${opts(i)}</td>
+          <td style="text-align:right">${i.name === '_id_' ? '' : `<button class="btn sm ghost danger" data-drop="${esc(i.name)}">Drop</button>`}</td></tr>`).join('')}
+      </tbody></table>
+      <form class="panel connect-form" id="i-form" autocomplete="off" style="box-shadow:none">
+        <p class="section-title" style="margin:0">New index</p>
+        <div class="idx-form">
+          <input class="input mono" id="i-keys" spellcheck="false" placeholder='{ "email": 1 }'>
+          <input class="input" id="i-name" spellcheck="false" placeholder="Name (optional)">
+          <button class="btn primary" type="submit">Create index</button>
+          <div class="opts">
+            <label class="check"><input type="checkbox" id="i-unique"> Unique</label>
+            <label class="check"><input type="checkbox" id="i-sparse"> Sparse</label>
+            <label class="check">Expire after <input class="input" id="i-ttl" inputmode="numeric" placeholder="seconds"></label>
+          </div>
+        </div>
+        <div class="error-line" id="i-error"></div>
+      </form></div>`;
+    $$('[data-drop]', body).forEach((b) => b.addEventListener('click', async () => {
+      const name = b.dataset.drop;
+      const ok = await modal({ title: `Drop index ${name}?`, danger: true, confirm: 'Drop index', text: 'Queries that use it may get slower. You can create it again later.' });
+      if (!ok) return;
+      try { await api('dropIndex', { db, coll, name }); toast(`Dropped ${name}`); if (isOpen(db, coll, 'indexes')) renderIndexes(); } catch (err) { toast(err.message, true); }
+    }));
+    $('#i-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); $('#i-error').textContent = '';
+      try {
+        const r = await api('createIndex', { db, coll, keys: $('#i-keys').value,
+          options: { name: $('#i-name').value.trim(), unique: $('#i-unique').checked, sparse: $('#i-sparse').checked, expireAfterSeconds: $('#i-ttl').value.trim() } });
+        toast(`Created ${r.name}`); if (isOpen(db, coll, 'indexes')) renderIndexes();
+      } catch (err) { if (body.isConnected) $('#i-error').textContent = err.message; else toast(err.message, true); }
+    });
+  } catch (err) {
+    body.innerHTML = `<div class="empty"><b>Indexes aren't available</b>${esc(err.message)}</div>`;
+  }
+}
+
+/* ---------- Stats tab ---------- */
+async function renderStats() {
+  const body = $('#tab-body');
+  body.innerHTML = '<div class="stats"><p class="muted">Loading…</p></div>';
+  try {
+    const s = await api('stats', { db: state.db, coll: state.coll });
+    if (!body.isConnected) return; // switched away meanwhile
+    $('#count').textContent = fmtInt(s.count) + ' documents';
+    if (s.view) {
+      body.innerHTML = `<div class="stats"><div class="figures"><div><span>Documents</span><b>${fmtInt(s.count)}</b></div></div>
+        <p class="muted" style="margin:0">This is a view: it stores no data or indexes of its own.</p></div>`;
+      return;
+    }
+    body.innerHTML = `<div class="stats">
+      <div class="figures">
+        <div><span>Documents</span><b>${fmtInt(s.count)}</b></div>
+        <div><span>Data size</span><b>${fmtBytes(s.size)}</b></div>
+        <div><span>Average document</span><b>${fmtBytes(s.avgObjSize)}</b></div>
+        <div><span>Storage</span><b>${fmtBytes(s.storageSize)}</b></div>
+        <div><span>Index size</span><b>${fmtBytes(s.totalIndexSize)}</b></div>
+      </div>
+      <p class="muted" style="margin:0">${fmtInt((s.indexes || []).length)} indexes. Manage them in the Indexes tab.</p></div>`;
+  } catch (err) {
+    body.innerHTML = `<div class="empty"><b>Stats aren't available</b>${esc(err.message)}</div>`;
+  }
+}
+
+showConnect();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "@raksbisht/oneleaf",
+  "version": "1.0.0",
+  "description": "Lightweight MongoDB admin in your browser, with an agent-friendly CLI and MCP server.",
+  "bin": {
+    "oneleaf": "bin/oneleaf.js"
+  },
+  "main": "lib/db.js",
+  "files": [
+    "bin",
+    "lib",
+    "ui",
+    "README.md",
+    "AGENTS.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "start": "node bin/oneleaf.js",
+    "test": "node --test",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "mongodb",
+    "mongo",
+    "admin",
+    "gui",
+    "database",
+    "adminer",
+    "phpmyadmin",
+    "mcp",
+    "mcp-server",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raksbisht/oneleaf.git"
+  },
+  "homepage": "https://github.com/raksbisht/oneleaf#readme",
+  "bugs": {
+    "url": "https://github.com/raksbisht/oneleaf/issues"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "mongodb": "^7.10.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
