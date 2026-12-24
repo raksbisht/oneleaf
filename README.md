@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img alt="OneLeaf showing a collection of documents as a table" src="assets/screenshots/documents-light.png" width="900">
+  <img alt="OneLeaf demo: connecting to MongoDB, filtering orders, editing a document and building an aggregation pipeline" src="assets/demo.gif" width="900">
 </p>
 
 OneLeaf is what Adminer and phpMyAdmin are for SQL, made for MongoDB. Start it, paste a connection string, and you're browsing, querying and editing your data in a calm, fast interface. There's no account, no desktop app and no build step. It runs on your computer and talks only to your database.
