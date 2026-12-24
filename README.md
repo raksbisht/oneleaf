@@ -87,6 +87,7 @@ oneleaf --help               # every option and command
 
 **Import and export**
 - Export a whole collection, or just what matches your filter, as JSON or CSV
+  (CSV text that starts with `=`, `+`, `-` or `@` can run as a formula in Excel, so take care with data you don't trust)
 - Import JSON (an array or one document per line) or CSV
 
 **Collections and databases**

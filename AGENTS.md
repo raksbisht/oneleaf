@@ -62,6 +62,8 @@ and all numbers in `find`, `get` and CSV exports, stay plain.
 Exports of any size are written as they are read. If one fails, `--out` leaves an existing file
 as it was, but stdout may already hold part of the output: check the exit code.
 A CSV export fails if a document has both a field named `a.b` and a field `b` inside `a`, which would share a column.
+A CSV export writes text as it is stored. Text that starts with `=`, `+`, `-` or `@` can run as a formula in Excel and other spreadsheets,
+so don't open a CSV with data from people you don't trust there, or import its columns as text.
 
 ### Paging and large replies
 

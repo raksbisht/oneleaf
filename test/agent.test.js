@@ -417,6 +417,23 @@ test('size limits have to be clear numbers', () => {
 
 const readLog = (home) => fs.readFileSync(path.join(home, 'changes.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 
+test('a malformed ObjectId is refused as bad input and never logged', async () => {
+  const changes = require('../lib/changes');
+  const id = { $oid: 'ada@example.com' };
+  assert.throws(() => db.idFilter(id), { userError: true, message: /^This _id is not valid/ });
+  const before = fs.existsSync(changes.FILE) ? fs.readFileSync(changes.FILE, 'utf8') : '';
+  const added = () => fs.readFileSync(changes.FILE, 'utf8').slice(before.length);
+  const track = (note, run) => changes.track({ via: 'mcp', command: 'delete_document', client: {}, args: { database: 'd', collection: 'c' }, note, warn: assert.fail }, run);
+  const noDb = { db: () => ({ collection: () => ({}) }) };
+  await assert.rejects(track({ id }, () => db.deleteDocument(noDb, 'd', 'c', id)), { userError: true });
+  assert.equal(fs.existsSync(changes.FILE) ? added() : '', '', 'a refused id is not a change');
+  // Even when a write with such an id gets through, the log leaves it out.
+  await track({ id }, async () => ({ deleted: 0 }));
+  await track({ id: { $oid: '650000000000000000000001' } }, async () => ({ deleted: 1 }));
+  assert.deepEqual(added().trim().split('\n').map((l) => JSON.parse(l).id), ['(not logged)', '650000000000000000000001']);
+  fs.writeFileSync(changes.FILE, before);
+});
+
 test('every write is logged, without values, ids or secrets', needsDb, () => withDb('log', async (d, name) => {
   const home = fs.mkdtempSync(path.join(HOME, 'log-'));
   const env = { ONELEAF_HOME: path.join(home, 'new', 'folder') };
