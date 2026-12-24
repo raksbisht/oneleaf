@@ -1,6 +1,6 @@
 {
   "name": "@raksbisht/oneleaf",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lightweight MongoDB admin in your browser, with an agent-friendly CLI and MCP server.",
   "bin": {
     "oneleaf": "bin/oneleaf.js"
